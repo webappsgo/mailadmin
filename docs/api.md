@@ -51,7 +51,7 @@ Canonical API paths use `/api/{api_version}`. The default `server.api_version` i
 | GET | `/api/v1/server/contact` | Public | Return the selected report type's field descriptors, simple challenge, signed form token, available types, security URL, and public abuse email |
 | POST | `/api/v1/server/contact` | Public | Submit an abuse, DMCA, or privacy report using the two-step review and confirmation flow |
 | POST | `/api/v1/server/auth/password/reset` | Public reset token | Reset password and invalidate existing sessions |
-| POST | `/api/v1/server/{admin_path}/setup/verify` | Setup token | Token validity |
+| POST | `/api/v1/server/{admin_path}/setup/verify` | `X-Setup-Token` header | Token validity; the token is never sent in a cookie or query string |
 | GET | `/api/v1/server/{admin_path}/{admin_username}/profile` | Admin Bearer token, matching username | Admin username and email |
 | PATCH | `/api/v1/server/{admin_path}/{admin_username}/profile` | Admin Bearer token, matching username | Update the admin username |
 | POST | `/api/v1/server/{admin_path}/{admin_username}/profile/password` | Admin Bearer token, matching username | Change password after current-password verification |
@@ -86,6 +86,21 @@ Canonical API paths use `/api/{api_version}`. The default `server.api_version` i
 | POST | `/api/v1/server/{admin_path}/email/templates/{name}/reset` | Admin Bearer token | Delete the custom template and restore the embedded default |
 | GET | `/api/v1/server/{admin_path}/security/ratelimit` | Admin Bearer token | Read the active request thresholds and windows |
 | PATCH | `/api/v1/server/{admin_path}/security/ratelimit` | Admin Bearer token | Partially update validated request thresholds and windows; rate limiting remains enabled |
+| GET | `/api/{api_version}/server/{admin_path}/security/allowlist` | Admin Bearer token | List configured and administrator-added IP/CIDR entries with pagination (`page`, `limit`) |
+| POST | `/api/{api_version}/server/{admin_path}/security/allowlist` | Admin Bearer token | Add an IP or CIDR with optional `description`; entries record the authenticated administrator |
+| DELETE | `/api/{api_version}/server/{admin_path}/security/allowlist/{id}` | Admin Bearer token | Remove a configured or administrator-added entry by its returned ID |
+| GET | `/api/{api_version}/server/{admin_path}/security/allowlist/check/{ip}` | Admin Bearer token | Check whether an IP matches an allowlist entry and return the matching entry when present |
+| GET | `/api/{api_version}/server/{admin_path}/security/blocked-ips?page=1&limit=50` | Admin Bearer token | List active temporary, extended, and permanent IP/CIDR blocks with pagination |
+| POST | `/api/{api_version}/server/{admin_path}/security/blocked-ips` | Admin Bearer token with write scope | Manually block an IP or CIDR using `cidr`, `type` (`temporary`, `extended`, or `permanent`), and optional `reason`; temporary defaults to the configured first duration, extended lasts 24 hours, and permanent blocks have no expiry |
+| GET | `/api/{api_version}/server/{admin_path}/security/blocked-ips/{ip}` | Admin Bearer token | Get one block; encode `/` in a CIDR as `_`, for example `192.0.2.0_24` |
+| DELETE | `/api/{api_version}/server/{admin_path}/security/blocked-ips/{ip}` | Admin Bearer token with write scope | Unblock one IP or CIDR, encoding `/` as `_` |
+| GET | `/api/{api_version}/server/{admin_path}/security/blocked-ips/expired` | Admin Bearer token | List expired blocks retained for cleanup |
+| DELETE | `/api/{api_version}/server/{admin_path}/security/blocked-ips/expired` | Admin Bearer token with write scope | Purge expired block records |
+| GET | `/api/{api_version}/server/{admin_path}/security/locked-accounts` | Admin Bearer token | List locked user and admin accounts with `kind`, numeric `id`, and `locked_until` |
+| DELETE | `/api/{api_version}/server/{admin_path}/security/locked-accounts/{kind}/{id}` | Admin Bearer token with write scope | Unlock a `user` or `admin` account by its positive numeric database ID |
+| GET | `/api/{api_version}/server/{admin_path}/security/tokens?page=1&limit=250` | Admin Bearer token | List paginated token metadata for all owners; raw tokens and hashes are never returned |
+| DELETE | `/api/{api_version}/server/{admin_path}/security/tokens/{id}` | Admin Bearer token with write scope | Revoke one API token by numeric database ID |
+| POST | `/api/{api_version}/server/{admin_path}/security/tokens/{id}/rotate` | Admin Bearer token with write scope | Rotate one token and return the replacement secret once; only its SHA-256 hash is stored |
 | GET | `/api/v1/server/{admin_path}/stats` | Admin Bearer token | Read aggregate request totals, rolling 24-hour requests, and active connections |
 | GET | `/api/v1/server/{admin_path}/pages/help` | Admin Bearer token | Read the editable public help Markdown |
 | PATCH | `/api/v1/server/{admin_path}/pages/help` | Admin Bearer token | Update the public help Markdown |
