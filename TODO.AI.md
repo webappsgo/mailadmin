@@ -5,6 +5,7 @@ Implementation order follows the AI.md dependency order: finish the foundation a
 ## Critical (P0)
 
 - [ ] Complete required server setup, identity, session, authorization, MFA, CSRF, rate limiting, audit/security logging, and tenant isolation across all routes and persistence methods.
+- [ ] Implement the root-only pending setup-token retrieval after the already-recorded AI.md storage/retrieval contradiction is resolved in the authoritative template.
 - [ ] Complete the Org-owned mail domain, virtual mailbox, alias, forward, and transport lifecycle for Server Admins and Org Owner/Member roles.
 - [ ] Implement custom panel domain ownership verification, host routing, certificate issuance/renewal, and failure handling from PART 36.
 - [ ] Remove any remaining explicit unimplemented behavior discovered during implementation and complete its required feature rather than masking it.
