@@ -55,20 +55,21 @@ The Compose configuration uses `ghcr.io/webappsgo/mail:latest`, binds the panel 
 docker compose -f docker/docker-compose.yml up -d
 ```
 
-The `TZ` environment variable overrides the default timezone. Place a TLS reverse proxy in front of the panel before exposing it outside a trusted network. Complete first-run setup with the one-time token printed by the server.
+The `TZ` environment variable overrides the default timezone. Place a TLS reverse proxy in front of the panel before exposing it outside a trusted network. Docker runs without an interactive terminal; display the pending setup token from an interactive root terminal with `docker exec -it mailadmin-app /usr/local/bin/mailadmin --maintenance setup-token`.
 
 ---
 
 ## 🖥️ Client CLI
 
-The `mail-cli` client provides API commands and an interactive TUI.
+The `mail-cli` client provides API commands, administrative operations, an
+interactive TUI, and built-in shell completion support.
 
 ```sh
 mail-cli --server "$MAILADMIN_URL" status
 mail-cli login
 ```
 
-See the [CLI and TUI guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/cli/) for authentication, commands, output formats, and cluster failover.
+See the [CLI and TUI guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/cli/) for authentication, commands, shell integration, output formats, and cluster failover.
 
 ---
 
@@ -86,7 +87,7 @@ See the [admin guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/admin
 
 ## 🛠️ Development
 
-Go builds and checks run through Docker with `CGO_ENABLED=0`. `make build` produces debug binaries for Linux and FreeBSD on amd64 and arm64; `make test` runs static checks, vulnerability scanning, unit tests with coverage, and binary checks. `make release` creates production artifacts without tagging or publishing.
+Go builds and checks run through Docker with `CGO_ENABLED=0`. `make build` produces debug binaries for Linux and FreeBSD on amd64 and arm64; `make test` runs vet, staticcheck, golangci-lint, vulnerability scanning, shell checks, unit tests with coverage, and binary checks. `make release` creates production artifacts without tagging or publishing.
 
 | Target | Purpose |
 |--------|---------|

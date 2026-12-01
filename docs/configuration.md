@@ -13,7 +13,13 @@ The loader accepts legacy settings in `server.yml` while area-file migration is 
 | `yaml.d/security.yml` | Security, rate limits, GeoIP, limits, token policy, and data settings |
 | `yaml.d/accounts.yml` | Authentication, users, organizations, sessions, admin settings and admin path |
 | `yaml.d/maintenance.yml` | Maintenance, scheduler, update, backup, restore and CLI settings |
+| `yaml.d/logs.yml` | `server.logs`, including local rotation and optional remote sinks |
+| `yaml.d/metrics.yml` | `server.metrics` |
 | `yaml.d/app.yml` | Product-specific settings |
+
+Organization invitations use `server.orgs.invite_expiration` in `yaml.d/accounts.yml`. The default is `7d`; configured values are `1d`, `7d`, `14d`, and `30d`. Invitation email delivery requires working SMTP and a configured `server.fqdn`.
+
+Organization creation uses `server.orgs.creation.mode` in `yaml.d/accounts.yml`. The default `open` mode allows authenticated regular users to create organizations. `admin_only` allows Server Admins to assign an active regular user as the initial owner; `disabled` prevents creation. In `invite` mode, Server Admins issue one-time creation codes from the organization administration page; each code is stored as a SHA-256 hash, can be revoked before use, and is consumed atomically when a user creates an organization.
 
 ## Common server settings
 
@@ -33,6 +39,10 @@ The loader accepts legacy settings in `server.yml` while area-file migration is 
 | `server.database.driver` | Database backend | `sqlite` |
 
 The current server configuration model is defined in `src/config/config.go`. Database settings include driver, host, port, database name, username, password, URL/token, and connection-pool limits. Session settings separately define admin and user cookie names, maximum age, idle timeout, extension behavior, secure-cookie mode, HTTP-only, and SameSite policy.
+
+Monitoring settings live in `yaml.d/metrics.yml`. Metrics are enabled by default, including the `/metrics` root aliases. Prometheus, Grafana, and Loki each use a separate bearer token generated into `secrets.yml`; send it only in the `Authorization: Bearer …` header. The Server Admin metrics page at `/server/{admin_path}/metrics` displays the Prometheus and Grafana tokens as `xxxxx`; submitting a blank token rotates it. Set `server.metrics.auth.allow_unauthenticated: true` only on a firewalled internal network. System and Go runtime metrics are included by default; request duration and size histograms use the configurable `duration_buckets` and `size_buckets` lists.
+
+Log settings belong in `yaml.d/logs.yml`. Remote delivery is disabled by default and runs asynchronously through bounded queues; local files remain the canonical record. Loki requires a push URL ending in `/loki/api/v1/push`; choose `auth.type` as `none`, `bearer`, or `basic`. Loki credentials are moved to `secrets.yml`. Debug events are forwarded only when `server.logs.debug.enabled` is explicitly set to `true`. TLS transport files for syslog must be placed under `config_dir/ssl/` (the client key is secured with mode `0600`). Syslog supports UDP, TCP, or TLS; omitted ports default to 514 for UDP/TCP and 6514 for TLS. The protected Loki status endpoint reports only local delivery state and never probes the remote sink.
 
 Account recovery settings live under `server.auth` in `yaml.d/accounts.yml`. `password_reset_ttl` defaults to `1h`; `email_verify_ttl` defaults to `48h` and controls one-time email-verification links; `partial_session_ttl` defaults to `5m` for the single-use continuation between password verification and MFA completion. Regular-user registration settings live under `server.users`: `enabled` defaults to `false`, `registration.mode` defaults to `open`, `registration.require_email_verification` defaults to `true`, and `registration.allowed_domains` / `blocked_domains` restrict signup email domains. Public signup is available only when users are enabled and mode is `open`; when verification mail cannot be delivered, the account is auto-verified and activated. User API-token settings are `server.users.tokens.enabled` (default `true`), `max_per_user` (default `5`), and `expiration_days` (default `0`, meaning no default expiry). The token page and API are available only while multi-user mode is enabled. Users manage tokens at `/users/tokens`; each token is shown once, stored as a SHA-256 hash, and can be scoped to `global`, `read-write`, or `read`.
 

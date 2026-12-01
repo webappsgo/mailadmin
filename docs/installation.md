@@ -24,4 +24,4 @@ Keep the configuration and database directories persistent and accessible only t
 
 ## First start
 
-The application starts with generated defaults and prints a one-time setup token. Use the URL shown by the process to complete the initial Server Admin setup. Treat the token as a credential; it is single-use and is not recoverable after setup completes.
+The application starts with generated defaults. It displays the one-time setup token only when standard output is an interactive operator terminal. For a Docker Compose deployment, rotate and display the pending token from an interactive root terminal with `docker exec -it mailadmin-app /usr/local/bin/mailadmin --maintenance setup-token`. For a native install, use the installed binary with `--maintenance setup-token`. Use the setup URL shown by the server to create the initial Server Admin. The token is single-use and cannot be recovered after setup completes.

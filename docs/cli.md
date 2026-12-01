@@ -46,6 +46,42 @@ columns and `plain` prints object fields as key/value lines. `--color` accepts
 Use `--user @NAME` for a user path and `--user +NAME` for an organization
 path. The server still enforces authorization and tenant ownership.
 
+The `--admin` command surface provides server operations that require
+administrative credentials:
+
+```sh
+mail-cli --admin --help
+mail-cli --admin users list
+mail-cli --admin users invites list
+mail-cli --admin server status
+mail-cli --admin server config
+mail-cli --admin server logs
+mail-cli --admin backup list
+mail-cli --admin request GET server/administration/info
+```
+
+The configured `server.admin_path` defaults to `administration` and must match
+the server. Override it for one invocation with `--admin-path`. Administrative
+requests use the same configured bearer token and server authorization as
+other API operations.
+
+## Shell integration
+
+The binary prints completion scripts for Bash, Zsh, Fish, and PowerShell:
+
+```sh
+mail-cli --shell completions bash
+mail-cli --shell completions zsh
+mail-cli --shell completions fish
+mail-cli --shell completions powershell
+```
+
+Use `mail-cli --shell init SHELL` to print the shell command that loads
+completions. `init` also supports sh, dash, and ksh, where it prints a safe
+no-op because those shells do not support programmable completion. Requesting
+completion output for those shells is an error. Completion suggestions are
+contextual and do not expose saved tokens.
+
 The client reads cluster URLs from the server health response and caches them
 in `cli.yml`. It refreshes the list at most every 30 minutes and silently tries
 the cached nodes when the current primary cannot be reached. A successful

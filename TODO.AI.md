@@ -5,7 +5,6 @@ Implementation order follows the AI.md dependency order: finish the foundation a
 ## Critical (P0)
 
 - [ ] Complete required server setup, identity, session, authorization, MFA, CSRF, rate limiting, audit/security logging, and tenant isolation across all routes and persistence methods.
-- [ ] Implement the root-only pending setup-token retrieval after the already-recorded AI.md storage/retrieval contradiction is resolved in the authoritative template.
 - [ ] Complete the Org-owned mail domain, virtual mailbox, alias, forward, and transport lifecycle for Server Admins and Org Owner/Member roles.
 - [ ] Implement custom panel domain ownership verification, host routing, certificate issuance/renewal, and failure handling from PART 36.
 - [ ] Remove any remaining explicit unimplemented behavior discovered during implementation and complete its required feature rather than masking it.
@@ -13,8 +12,11 @@ Implementation order follows the AI.md dependency order: finish the foundation a
 ## High (P1) — Required AI.md baseline and activated features
 
 - [ ] Complete the API inventory, authentication/scope rules, request validation, pagination, OpenAPI, GraphQL, and route integration coverage.
+- [ ] Complete the remaining PART 35 organization contracts: security/audit/session APIs, verified organization email settings, and admin moderation routes/pages. Organization token management, permanent deletion, and the server-rendered ownership transfer flow are implemented; define an API ownership-transfer contract after the verified AI.md inventory gap is clarified in TODO.SERVER.md.
+- [ ] Implement editable Update page settings after AI.md defines the missing mutation route/action contract; the page inventory currently declares GET only.
 - [ ] Complete all server-rendered setup, Server Admin, mail-user, Organization, security, service, domain, queue, statistics, log, and custom-domain pages and forms.
 - [ ] Complete regular-user notifications: reconcile the AI.md preference-schema conflict, implement all required event sources (including shared-login recovery-key use), and add navigation, delivery, and real-time behavior.
+- [ ] Align blocklist `drop` behavior after the AI.md prose/example conflict in the shared SERVER inbox is resolved; the current non-Hijacker path follows the documented example and answers `403`.
 - [ ] Complete shared 2FA login and recovery: short-lived single-use partial sessions, web and API verification/recovery routes, user TOTP enrollment and acknowledgment, recovery-key management, passkeys, and user-owned session APIs/pages.
 - [ ] Finish PART 18 email delivery: wire remaining event dispatchers and account flows (including email-change verification and invite/activation delivery), add regular-user email preference overrides and translations, add remaining runtime variables, and verify SMTP UI behavior when delivery is unavailable. Open registration, one-time email verification, post-verification welcome delivery, and username reminders are implemented for enabled multi-user mode. Admin event-specific WebUI/email preference storage, admin password reset, and account alerts for login, password, token, and TOTP changes are implemented.
 - [ ] Complete remaining TLS/ACME, metrics, updates, privilege boundaries, backup/restore, Tor/I2P behavior, and all required scheduler tasks.
