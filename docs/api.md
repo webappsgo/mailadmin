@@ -54,7 +54,7 @@ Canonical API paths use `/api/{api_version}`. The default `server.api_version` i
 | GET | `/api/v1/server/contact` | Public | Return the selected report type's field descriptors, simple challenge, signed form token, available types, security URL, and public abuse email |
 | POST | `/api/v1/server/contact` | Public | Submit an abuse, DMCA, or privacy report using the two-step review and confirmation flow |
 | POST | `/api/v1/server/auth/password/reset` | Public reset token | Reset password and invalidate existing sessions |
-| POST | `/api/v1/server/{admin_path}/setup/verify` | `X-Setup-Token` header | Token validity; the token is never sent in a cookie or query string |
+| POST | `/api/v1/server/{admin_path}/setup/verify` | `Authorization: Bearer <setup-token>` | Token validity; the token is never sent in a body, cookie, or query string |
 | GET | `/api/v1/server/{admin_path}/{admin_username}/profile` | Admin Bearer token, matching username | Admin username and email |
 | PATCH | `/api/v1/server/{admin_path}/{admin_username}/profile` | Admin Bearer token, matching username | Update the admin username |
 | POST | `/api/v1/server/{admin_path}/{admin_username}/profile/password` | Admin Bearer token, matching username | Change password after current-password verification |
