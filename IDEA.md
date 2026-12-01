@@ -75,6 +75,11 @@ remain Server Admin-only and use the shared Server Admin layout and session
 authentication. They do not create a separate direct child outside the `mail`
 group.
 
+The server-rendered global administration search is available at
+`/server/{admin_path}/search`. It searches the Server Admin navigation and
+provides a direct link for searching server logs; search results never include
+configuration values or log contents.
+
 ### Data model & sensitivity
 
 - **Credentials** (highest sensitivity): panel admin password hashes

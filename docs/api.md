@@ -1,6 +1,6 @@
 # API reference
 
-Canonical API paths use `/api/{api_version}`. The default `server.api_version` is `v1`; the configured value is mounted as the sole canonical version. API responses default to JSON for browsers and the `mailadmin-cli` client. Use `Accept: text/plain`, an HTTP-tool user agent, or a `.txt` suffix on a text-serializable API path for plain text. `Accept: application/json` explicitly requests JSON; a `.txt` suffix takes precedence. Binary endpoints do not have `.txt` representations.
+Canonical API paths use `/api/{api_version}`. The default `server.api_version` is `v1`; the configured value is mounted as the sole canonical version. API responses default to JSON for browsers and the `mail-cli` client. Use `Accept: text/plain`, an HTTP-tool user agent, or a `.txt` suffix on a text-serializable API path for plain text. `Accept: application/json` explicitly requests JSON; a `.txt` suffix takes precedence. Binary endpoints do not have `.txt` representations.
 
 ## API explorers
 

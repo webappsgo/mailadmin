@@ -10,7 +10,7 @@ Rule hierarchy: **SPEC.md > AI.md > global CLAUDE.md**. AI.md is read-only.
 
 ## Non-negotiables
 
-- `CGO_ENABLED=0`; build only via `make dev` / `make local` / `make build` (Docker, never host Go).
+- `CGO_ENABLED=0`; build only via `make build` (Docker, never host Go).
 - Dockerfile lives in `docker/Dockerfile`, never the repo root. No `.env` files.
 - Passwords: Argon2id. Tokens: SHA-256 hashed. Never plaintext.
 - Booleans parse via `config.ParseBool()`, never `strconv.ParseBool()`.

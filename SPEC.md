@@ -27,7 +27,7 @@ freebsd/amd64
 freebsd/arm64
 ```
 
-`make build` produces 4 binaries. `make release` publishes 4 platform archives.
+`make build` produces debug binaries for the local platform and the four-platform matrix. `make release` builds four production platform binaries and source/checksum archives locally; CI publishes releases.
 Binary naming follows AI.md: `mail-{os}-{arch}` (no `.exe`).
 
 ## Optional Part Activation

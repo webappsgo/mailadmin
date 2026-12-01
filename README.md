@@ -1,118 +1,104 @@
 # mailadmin
 
-[![Build](https://img.shields.io/github/actions/workflow/status/webappsgo/mailadmin/ci.yml?branch=main)](https://github.com/webappsgo/mailadmin/actions)
+mailadmin is a web administration panel for configuring and monitoring an existing mail stack. Server Admins manage the host and service settings; Organizations manage their own mail domains, mailboxes, aliases, and forwarding rules. It configures mail services on its host and does not provide webmail.
+
+[![Build](https://img.shields.io/github/actions/workflow/status/webappsgo/mailadmin/ci.yml?branch=main)](https://github.com/webappsgo/mailadmin/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/webappsgo/mailadmin)](https://github.com/webappsgo/mailadmin/releases)
 [![Documentation](https://readthedocs.org/projects/webappsgo-mailadmin/badge/?version=latest)](https://webappsgo-mailadmin.readthedocs.io/en/latest/)
 [![License](https://img.shields.io/github/license/webappsgo/mailadmin)](LICENSE.md)
 
-## About
+---
 
-mailadmin is a web administration panel for configuring and monitoring an
-existing mail stack. Server Admins manage the host and service settings;
-Organizations manage their own mail domains, mailboxes, aliases, and forwarding
-rules.
+## 📦 Install
 
-## Features
+Download the latest release from [GitHub Releases](https://github.com/webappsgo/mailadmin/releases/latest).
 
-- Manage mail domains, DKIM records, mailboxes, aliases, forwarding rules, and
-  transport rules.
-- Inspect the Postfix queue, delivery statistics, and mail logs.
-- Manage Server Admin accounts, API tokens, MFA, preferences, and scheduled
-  tasks.
-- Configure site branding, SEO metadata, and outbound notification email.
-- Verify custom panel domains and request TLS certificates.
-- Use tenant-scoped Organization and mail-user pages.
-- Operate through a server-rendered browser panel, versioned API, and companion
-  CLI/TUI.
+### Linux
 
-mailadmin configures mail services on its host. Message reading and composition
-are outside the product's scope.
+| Arch | Binary |
+|------|--------|
+| amd64 | `mail-linux-amd64` |
+| arm64 | `mail-linux-arm64` |
 
-## Production
-
-### Docker Compose
-
-The compose file binds the panel to `172.17.0.1:64580` and persists
-configuration and data under `docker/volumes/`.
+Install the binary matching the host architecture:
 
 ```sh
-cd docker
-docker compose up -d
+ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
+curl -LSsf "https://github.com/webappsgo/mailadmin/releases/latest/download/mail-linux-${ARCH}" \
+  -o /usr/local/bin/mail && chmod +x /usr/local/bin/mail
 ```
 
-Review the port binding and mounted directories before deployment. Put a TLS
-reverse proxy in front of the panel before exposing it outside a trusted
-network. Complete first-run setup using the one-time token printed by the
-server.
+### FreeBSD
 
-### Binary and system service
+| Arch | Binary |
+|------|--------|
+| amd64 | `mail-freebsd-amd64` |
+| arm64 | `mail-freebsd-arm64` |
 
-Release archives target Linux and FreeBSD on amd64 and arm64. Download the
-archive for the target platform from [GitHub Releases](https://github.com/webappsgo/mailadmin/releases).
-See the [installation guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/installation/)
-for first-run setup and service installation.
-
-## Client
-
-The `mailadmin-cli` companion provides API commands and an interactive TUI.
+Install the binary matching the host architecture:
 
 ```sh
-mailadmin-cli --server "$MAILADMIN_URL" status
-mailadmin-cli login
+ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
+curl -LSsf "https://github.com/webappsgo/mailadmin/releases/latest/download/mail-freebsd-${ARCH}" \
+  -o /usr/local/bin/mail && chmod +x /usr/local/bin/mail
 ```
 
-See the [CLI and TUI guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/cli/)
-for authentication, commands, output formats, and cluster failover.
+For service installation and first-run setup, see the [installation guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/installation/).
 
-## Configuration
+---
 
-The server reads `server.yml`, ordered `yaml.d/*.yml` and `yaml.d/*.yaml`
-drop-ins, and `secrets.yml`. The main server settings configure listeners,
-database access, sessions, TLS, and request limits. Environment references in
-YAML values use `${VARIABLE}` syntax. See the
-[configuration reference](https://webappsgo-mailadmin.readthedocs.io/en/latest/configuration/)
-for file permissions, merge order, setting defaults, and secret handling.
+## 🐳 Docker
 
-## API
+The Compose configuration uses `ghcr.io/webappsgo/mail:latest`, binds the panel to `172.17.0.1:64580`, and persists configuration and data under `docker/volumes/`.
 
-The versioned API covers server status and information, Server Admin settings,
-mail resources, Organizations, user self-service, and custom panel domains.
-OpenAPI and GraphQL explorers are available at `/server/docs/swagger` and
-`/server/docs/graphql`. See the [API reference](https://webappsgo-mailadmin.readthedocs.io/en/latest/api/)
-for routes, authentication, and response formats.
+```sh
+docker compose -f docker/docker-compose.yml up -d
+```
 
-## Other
+The `TZ` environment variable overrides the default timezone. Place a TLS reverse proxy in front of the panel before exposing it outside a trusted network. Complete first-run setup with the one-time token printed by the server.
 
-mailadmin manages infrastructure and mail-account metadata; mail storage,
-delivery, and mailbox protocols are provided by the installed mail stack.
-Product requirements are in [IDEA.md](IDEA.md), implementation requirements
-are in [AI.md](AI.md), and project-specific overrides are in [SPEC.md](SPEC.md).
+---
 
-## Development
+## 🖥️ Client CLI
 
-Go builds and checks run through Docker with `CGO_ENABLED=0`. Use `make build`
-to produce debug binaries for the supported Linux and FreeBSD amd64 and arm64
-targets, and `make test` to run the lint, vulnerability, test, coverage, and
-binary checks. See the
-[development guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/development/)
-for test suites and contribution workflow.
+The `mail-cli` client provides API commands and an interactive TUI.
 
-## Disclaimer
+```sh
+mail-cli --server "$MAILADMIN_URL" status
+mail-cli login
+```
 
-This software is provided "as is" without warranty of any kind. Use it only
-after evaluating its behavior and security for your environment.
+See the [CLI and TUI guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/cli/) for authentication, commands, output formats, and cluster failover.
 
-- **No warranty:** The maintainers are not responsible for damages, data loss,
-  or operational problems arising from use of the software.
-- **Third-party services:** External mail, DNS, certificate, and hosting
-  services have their own terms and availability.
-- **Security:** The project follows security practices, but no software can be
-  guaranteed free of vulnerabilities.
-- **Production use:** Review configuration, access controls, backups, and
-  recovery procedures before deployment.
+---
 
-By using this software, you acknowledge this disclaimer.
+## ⚙️ Configuration
 
-## License
+The server reads `server.yml`, ordered `yaml.d/*.yml` and `yaml.d/*.yaml` drop-ins, and `secrets.yml`. YAML values support `${VARIABLE}` environment expansion. See the [configuration reference](https://webappsgo-mailadmin.readthedocs.io/en/latest/configuration/) for defaults, merge order, file permissions, and secret handling.
 
-MIT. See [LICENSE.md](LICENSE.md).
+## 🌐 Browser panel and API
+
+The server-rendered panel manages mail services, mail domains, DKIM records, mailboxes, aliases, forwarding, queue operations, organizations, and Server Admin settings. The versioned API provides corresponding machine-readable operations. OpenAPI and GraphQL explorers are available at `/server/docs/swagger` and `/server/docs/graphql`.
+
+See the [admin guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/admin/), [API reference](https://webappsgo-mailadmin.readthedocs.io/en/latest/api/), and [security guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/security/) for details.
+
+---
+
+## 🛠️ Development
+
+Go builds and checks run through Docker with `CGO_ENABLED=0`. `make build` produces debug binaries for Linux and FreeBSD on amd64 and arm64; `make test` runs static checks, vulnerability scanning, unit tests with coverage, and binary checks. `make release` creates production artifacts without tagging or publishing.
+
+| Target | Purpose |
+|--------|---------|
+| `make build` | Build debug binaries for supported platforms |
+| `make test` | Run lint, vulnerability, test, coverage, and binary checks |
+| `make release` | Build production binaries, source archive, and checksums |
+| `make docker` | Build the container image locally without pushing |
+| `make clean` | Remove generated build artifacts |
+| `make help` | List available targets |
+
+See the [development guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/development/) for test suites and contribution guidance.
+
+## 📄 License
+
+MIT — see [LICENSE.md](LICENSE.md).

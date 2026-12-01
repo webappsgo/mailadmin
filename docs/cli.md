@@ -1,17 +1,17 @@
 # CLI and TUI
 
-`mailadmin-cli` is the companion client for API operations. It supports JSON,
+`mail-cli` is the companion client for API operations. It supports JSON,
 tabular, and plain output for scripted commands, and a keyboard driven TUI when
 started without a command in an interactive terminal. The TUI adapts at 80,
 60, and 40 columns and asks for a wider terminal below 40 columns.
 
 ## Connect and authenticate
 
-Start the TUI with `mailadmin-cli`, or configure a server directly:
+Start the TUI with `mail-cli`, or configure a server directly:
 
 ```sh
-mailadmin-cli --server "$MAILADMIN_URL" status
-mailadmin-cli login
+mail-cli --server "$MAILADMIN_URL" status
+mail-cli login
 ```
 
 The login flow checks the bearer token against the server before saving it.
@@ -29,14 +29,14 @@ arguments shown on screen. Select **Quit** or press Ctrl+C to leave.
 ## Commands
 
 ```text
-mailadmin-cli status
-mailadmin-cli test
-mailadmin-cli list RESOURCE
-mailadmin-cli get RESOURCE ID
-mailadmin-cli create RESOURCE FILE
-mailadmin-cli update RESOURCE ID FILE
-mailadmin-cli delete RESOURCE ID
-mailadmin-cli logout
+mail-cli status
+mail-cli test
+mail-cli list RESOURCE
+mail-cli get RESOURCE ID
+mail-cli create RESOURCE FILE
+mail-cli update RESOURCE ID FILE
+mail-cli delete RESOURCE ID
+mail-cli logout
 ```
 
 Create and update read JSON request bodies from the named file. `--output`
