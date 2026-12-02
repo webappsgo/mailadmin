@@ -450,6 +450,73 @@ type MailStats struct {
 }
 ```
 
+### Page routes
+
+Product pages use server-side HTML rendering. `auth` means an authenticated
+regular user; organization pages additionally require membership in the named
+organization. Server administration pages require a Server Admin session.
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| GET | `/server/{admin_path}/domains` | Server Admin | Review and manage organization-owned custom panel domains. |
+| GET | `/server/{admin_path}/domains/audit` | Server Admin | Review custom-domain ownership and lifecycle events. |
+| GET | `/server/{admin_path}/domains/{domain}` | Server Admin | Review one custom domain, verification, and certificate status. |
+| GET | `/server/{admin_path}/mail/domains` | Server Admin | List and manage mail domains. |
+| GET | `/server/{admin_path}/mail/domains/{id}/dkim` | Server Admin | View and manage a domain's DKIM key and DNS record. |
+| GET | `/server/{admin_path}/mail/domains/aliases` | Server Admin | Manage domain aliases. |
+| GET | `/server/{admin_path}/mail/transports` | Server Admin | Manage outbound mail transports. |
+| GET | `/server/{admin_path}/mail/queue` | Server Admin | Inspect and manage queued mail. |
+| GET | `/server/{admin_path}/mail/logs` | Server Admin | Review mail delivery logs. |
+| GET | `/server/{admin_path}/mail/stats` | Server Admin | Review mail statistics. |
+| GET | `/server/{admin_path}/mail/services` | Server Admin | Inspect and manage mail services. |
+| GET | `/server/{admin_path}/users` | Server Admin | Review regular-user accounts. |
+| GET | `/server/{admin_path}/orgs` | Server Admin | Review organizations. |
+| GET, POST | `/server/{admin_path}/security/auth` | Server Admin | Review external authentication provider availability and configure the shared password policy. |
+| GET | `/users` | auth | User dashboard. |
+| GET | `/users/notifications` | auth | View notifications. |
+| GET | `/users/settings` | auth | Manage account settings. |
+| GET | `/users/settings/email` | auth | Manage account email and verification. |
+| GET | `/users/settings/notifications` | auth | Manage notification preferences. |
+| GET | `/users/security` | auth | View security overview. |
+| GET | `/users/security/password` | auth | Change the account password. |
+| GET | `/users/security/2fa` | auth | Enroll or manage two-factor authentication. |
+| GET | `/users/security/recovery` | auth | Manage recovery keys. |
+| GET | `/users/security/passkeys` | auth | Manage passkeys. |
+| GET | `/users/security/sessions` | auth | Review active sessions. |
+| GET | `/users/tokens` | auth | Manage API tokens. |
+| GET | `/users/vacation` | auth | Manage vacation responses. |
+| GET | `/users/quota` | auth | View mailbox quota. |
+| GET | `/users/domains` | auth | List custom panel domains. |
+| GET | `/users/domains/add` | auth | Add a custom panel domain. |
+| GET | `/users/domains/{domain}` | auth | View and manage a custom panel domain. |
+| GET | `/users/domains/{domain}/dns` | auth | View domain-verification DNS records. |
+| GET | `/users/domains/{domain}/ssl` | auth | View certificate status. |
+| GET | `/users/domains/{domain}/delete` | auth | Confirm custom-domain removal. |
+| GET | `/orgs` | auth | List the user's organizations. |
+| GET | `/orgs/new` | auth | Create an organization. |
+| GET | `/orgs/invite/accept/{token}` | auth | Review and accept an organization invitation. |
+| GET | `/orgs/{slug}` | organization member | View the organization profile. |
+| GET | `/orgs/{slug}/settings` | organization owner | Manage organization settings. |
+| GET | `/orgs/{slug}/members` | organization member | Manage organization membership. |
+| GET | `/orgs/{slug}/members/invite` | organization owner | Invite an organization member. |
+| GET | `/orgs/{slug}/tokens` | organization owner | Manage organization API tokens. |
+| GET | `/orgs/{slug}/email` | organization owner | Manage organization email settings. |
+| GET | `/orgs/{slug}/security` | organization member | Review organization security controls. |
+| GET | `/orgs/{slug}/security/audit` | organization auditor | Review organization audit events. |
+| GET | `/orgs/{slug}/security/audit/export` | organization auditor | Export organization audit events. |
+| GET | `/orgs/{slug}/security/sessions` | organization owner | Review organization sessions. |
+| GET | `/orgs/{slug}/domains` | organization member | Manage custom panel domains. |
+| GET | `/orgs/{slug}/domains/add` | organization member | Add a custom panel domain. |
+| GET | `/orgs/{slug}/domains/{domain}` | organization member | View and manage a custom panel domain. |
+| GET | `/orgs/{slug}/domains/{domain}/dns` | organization member | View domain-verification DNS records. |
+| GET | `/orgs/{slug}/domains/{domain}/ssl` | organization member | View certificate status. |
+| GET | `/orgs/{slug}/domains/{domain}/delete` | organization owner | Confirm custom-domain removal. |
+| GET | `/orgs/{slug}/mail/domains` | organization member | Manage organization mail domains. |
+| GET | `/orgs/{slug}/mail/domains/{id}/dns` | organization member | View mail-domain DNS records. |
+| GET | `/orgs/{slug}/aliases` | organization member | Manage mail aliases. |
+| GET | `/orgs/{slug}/forwards` | organization member | Manage mail forwards. |
+| GET | `/orgs/{slug}/mailboxes` | organization member | Manage organization mailboxes. |
+
 ### API routes
 
 Project API routes are versioned under `/api/{api_version}`. Server Admin access
@@ -461,6 +528,7 @@ standard API error body defined by AI.md PART 14.
 
 | Method | Path | Auth | Purpose; request and response summary |
 |---|---|---|---|
+| GET, PATCH | `/api/{api_version}/server/{admin_path}/security/auth` | operator token | Read or update the shared password policy and external provider summaries. |
 | GET, POST | `/api/{api_version}/mail/users` | user, org, or operator token | List mailboxes with filters and pagination, or create a mailbox with organization, domain, address, password, name, quota, and enabled state; returns mailbox data without credentials. |
 | GET, PUT, DELETE | `/api/{api_version}/mail/users/{id}` | user, org, or operator token | Read, update, or delete one mailbox in the caller's permitted tenant scope; update accepts mailbox fields and returns the credential-free mailbox. |
 | POST | `/api/{api_version}/mail/users/import` | operator token | Import mailbox rows from CSV; returns per-row results and counts. |
