@@ -19,5 +19,6 @@
 - SQLite supports single-node operation; clustered database behavior follows PART 10.
 - Log security events without recording credentials or sensitive payloads.
 - Tor and I2P behavior follows container and host detection rules.
+- Database startup and maintenance recovery must follow PART 5 retry, cleanup, alert, and recovery-state behavior.
 
 For complete details, see AI.md PART 9, 10, 11, 32.

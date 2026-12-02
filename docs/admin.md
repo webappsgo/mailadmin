@@ -1,6 +1,51 @@
 # Browser administration
 
+## Audit log
+
+`/server/{admin_path}/logs/audit` provides an authenticated, server-rendered view
+of append-only audit events. Filters include category, severity, result, date
+range, actor, IP, and text search. JSON and CSV downloads are ordinary GET
+links and use the same filtered event set; the full-log export omits the page
+filters. Display and export use the logger's existing secret redaction.
+
+## Compliance standards
+
+`/server/{admin_path}/compliance` shows the configured compliance standards.
+The no-JavaScript form at `/compliance/standards` changes one supported
+standard at a time, persists it atomically in `yaml.d/privacy.yml`, and emits
+the corresponding audit event only when the value changes.
+
+## Analytics tracking
+
+`/server/{admin_path}/tracking` configures the selected analytics provider,
+site identifier, and provider URL where applicable. Provider IDs and URL rules
+are validated before writing `yaml.d/tracking.yml`. The test action checks an
+HTTPS endpoint without following redirects and refuses private or local
+addresses.
+
 The application uses server-rendered HTML and progressive enhancement. Public pages include `/`, `/server/about`, `/server/help`, `/server/privacy`, `/server/terms`, and `/server/healthz`. The PWA manifest and service worker are served at `/manifest.json` and `/sw.js`; static assets use `/static/`, and locale catalogs use `/locales/{lang}.json`. Public pages eligible for offline use are cached by the service worker only when the response carries `X-Offline-Cache: public`. If no cached public page is available, the worker synthesizes an offline page using translated strings from the visited page; there is no static `/offline.html` route. The configurable `/server/{admin_path}` prefix hosts the Server Admin panel.
+
+## Privacy and web settings
+
+`/server/{admin_path}/privacy` updates the consent banner, cookie categories,
+sharing conditions, retention text, third-party disclosures, the CCPA sale
+notice, and the optional privacy-page extension. Essential cookies remain
+enabled. The matching Bearer API is
+`GET/PATCH /api/{api_version}/server/{admin_path}/privacy`; changes are
+validated and written to `yaml.d/privacy.yml` without a restart.
+
+`/server/{admin_path}/web` links to the CORS, `robots.txt`, `security.txt`,
+and well-known settings pages. The robots and security pages show generated
+previews. `/.well-known/security.txt` and `/.well-known/llms.txt` can be
+replaced by operator files under `{data_dir}/web/.well-known/`; the namespace
+does not expose arbitrary files. The generated AI discovery file is also
+served at `/llms.txt`.
+
+The web settings API is under
+`/api/{api_version}/server/{admin_path}/web`. CORS applies to all routes and
+combines explicit origins, `DOMAIN`, and hostnames observed from trusted
+proxies. Wildcard responses do not allow credentials. The optional `/healthz`
+alias directly serves the server health response when enabled.
 
 When `server.users.enabled` is true and `server.users.registration.mode` is `open`, `/server/auth/register` provides a server-rendered regular-user registration form. It checks configured email-domain restrictions and applies the registration rate limit. If email verification is required and SMTP delivery succeeds, the new account stays disabled until the one-time link at `/server/auth/verify/{token}` is used; the welcome email is sent after verification. If email delivery is unavailable, the account is activated without verification as specified by the registration configuration, and the welcome email is attempted only when SMTP is enabled.
 
@@ -28,7 +73,7 @@ The Server Admin statistics page is `/server/{admin_path}/stats`. It reports per
 
 The Server Admin help editor is `/server/{admin_path}/pages/help`; it saves Markdown to `yaml.d/pages.yml`. The public `/server/help` page renders this content through the shared sanitizer, and `/api/{api_version}/server/help` returns its Markdown source with the help page index. The Server Admin API supports GET and PATCH at `/api/{api_version}/server/{admin_path}/pages/help`.
 
-The Server Admin maintenance page is `/server/{admin_path}/maintenance`. It reports database health, detected database connection failures, and retry status. If the database is unavailable, the page remains available as a read-only diagnostic view without a session so operators can reach recovery guidance. Database failures return canonical 503 maintenance responses for write requests; a background monitor retries connectivity using `server.maintenance.self_healing.retry_interval` (30 seconds by default) and clears the detected failure after recovery unless the configured retry limit is exhausted. On disk usage above `server.maintenance.cleanup.disk_threshold`, the monitor removes expired non-active log files, app-scoped temporary files older than 24 hours, and applies configured backup retention in the startup-resolved backup directory. It audits freed space and cleanup errors. On retry exhaustion, health and audit state report that self-healing stopped, one operator email is attempted when SMTP is ready, and the service remains in maintenance mode until an operator removes the cause and restarts it. Database write and required-file failure detection, full diagnostics, and configured entry/recovery notifications remain open implementation work.
+The Server Admin maintenance page is `/server/{admin_path}/maintenance`. It reports the current critical-component failure and retry state. It requires an admin session except when the users database itself has failed; in that case it shows only read-only maintenance guidance without a session. Database write probes and required log/temp directory read/write probes run with the periodic health check. Maintenance writes receive canonical `503` responses. Read requests continue when a database connection remains usable; when neither database is available, other routes receive `503` apart from the documented health endpoint and users-database dashboard exception. The monitor retries the existing database handles using `server.maintenance.self_healing.retry_interval` (30 seconds by default) and clears the detected failure after a successful database and filesystem check unless the configured retry limit is exhausted. It does not yet reconnect and reinitialize a database that failed during startup. On disk usage above `server.maintenance.cleanup.disk_threshold`, the monitor removes expired non-active log files, app-scoped temporary files older than 24 hours, and applies configured backup retention in the startup-resolved backup directory. It audits freed space and cleanup errors. Entry and recovery notifications honor `notify.on_enter` and `notify.on_exit`; retry exhaustion is recorded in health and audit state and triggers one operator email attempt when SMTP is ready. After exhaustion, the service remains in maintenance mode until an operator removes the cause and restarts it.
 
 The Server Admin mail delivery log page is `/server/{admin_path}/mail/logs`. It supports bounded search and pagination over delivery envelope metadata, never message contents.
 
@@ -45,6 +90,8 @@ Email templates are managed at `/server/{admin_path}/email/templates`. Defaults 
 The Server Admin mail services page is `/server/{admin_path}/mail/services`. It lists detected service state, enabled state, version, and uptime; operations require a `yes` confirmation, operating-system privileges, and are written to the audit log.
 
 The panel dashboard is `/server/{admin_path}`; `/settings`, `/branding`, `/email`, `/maintenance`, `/updates`, `/info`, `/users`, `/orgs`, `/domains`, `/mail/domains`, `/mail/domains/aliases`, `/mail/transports`, `/mail/queue`, `/scheduler`, `/pages/help`, `/security`, `/security/auth`, `/security/tokens`, `/security/reports`, `/security/policy`, `/security/thanks`, and `/security/keypair` are the current management pages. `/scheduler` reports registered task state and supports CSRF-protected schedule and enabled-state updates plus immediate runs. `/security/auth` and `/server/{admin_path}/{admin_username}/profile/security` provide Server Admin TOTP enrollment and passkey management. Passkey setup reauthenticates with the current password; registered credentials can be renamed or revoked. The first passkey stays pending until the admin acknowledges the one-time recovery-key display, and a pending setup expires after 15 minutes. Recovery keys are never retrievable afterward. The shared login accepts a username or email and supports primary passkey sign-in; after password login, a passkey can also complete the browser or API second-factor challenge. `/security/tokens` shows the active token prefix, rotates the token with a one-time display, and revokes the current token; the security-token API also lists paginated token metadata, revokes any token by ID, and rotates a token with a one-time replacement value. Raw token hashes and values are never included in inventory responses. `/security/reports` lists and updates disclosure reports; `/security/policy` edits the public Markdown policy; `/security/thanks` manages acknowledgment visibility, credit labels, and display order. `/security/keypair` generates, rotates, imports, deletes, republishes, and exports the project OpenPGP keypair. Sensitive keypair actions require password confirmation; private-key downloads require a reason and are limited to one per admin per hour. `/domains` is reserved for Org and user custom panel domains; `/mail/domains` manages virtual mail domains; `/mail/transports` manages outbound routing rules and reports whether a credential is saved without displaying its value. Mail-domain forms support create, update, and delete by domain ID. Their DKIM card opens `/mail/domains/{id}/dkim`, where Server Admins can create a 2048-bit signing key and view its public DNS value; the private key is encrypted at rest and never displayed. Deletion requires explicit confirmation and is rejected while mailboxes, aliases, DKIM, SPF, DMARC, or transport records depend on the domain. The settings page saves validated application name, FQDN, listen address, one port or an HTTP,HTTPS pair, runtime mode, timezone, daemonize, and PID file values to the active YAML file. Listener, runtime-mode, daemonize, and PID file changes are flagged as requiring a process restart. Account self-service lives under `/server/{admin_path}/{admin_username}/profile`, `/preferences`, `/notifications`, and `/profile/security`. The root `/healthz` alias is disabled by default and is mounted only when `server.healthz.root.enabled` is true.
+
+The current admin layout groups navigation, remembers expanded sections, supports mobile navigation and global search, and displays the current maintenance health state in its status indicator. The PART 17 page contract also lists `/network`, `/privacy`, `/logs/audit`, `/compliance`, `/tracking`, `/web`, `/notifications`, `/admins`, and `/security/auth/oidc`; these pages and their required handlers are not mounted yet. Their corresponding settings, audit-query, administrator-account, and identity-provider service contracts are also absent, so those paths must not be presented as available pages.
 
 The update management page is `/server/{admin_path}/updates`. It configures the stable, beta, or devel channel; scheduled auto-install; defer days; and minimum CLI/agent versions. The server-rendered forms support saving settings, checking the channel, applying an update after typing `UPDATE`, and requesting a supervised restart after typing `RESTART`. The paired bearer API provides GET/PATCH settings and POST check, apply, dismiss, and restart operations. A verified available release is shown only to Server Admins; dismissing it stores that version in the individual admin preferences. Manual checks ignore scheduled deferral. Update application requires an elevated server process and returns a `NOT_ELEVATED` response with the appropriate manual command when that condition is not met.
 

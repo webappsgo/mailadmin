@@ -19,5 +19,6 @@
 - Build debug and production binaries into go/bin and go/release.
 - SPEC.md narrows this project's build matrix to Linux and FreeBSD on amd64/arm64.
 - clean removes only those two generated output directories.
+- Browser E2E and Incus suites remain standalone scripts under `tests/`.
 
 For complete details, see AI.md PART 26.

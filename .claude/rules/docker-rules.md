@@ -19,5 +19,6 @@
 - Dockerfile is `docker/Dockerfile`; variants follow PART 27.
 - Compose network and published port conventions are exact.
 - Test with the automated test compose/script only.
+- The standard image includes required Tor and I2P runtimes; AIO behavior and defaults follow PART 27.
 
 For complete details, see AI.md PART 27.

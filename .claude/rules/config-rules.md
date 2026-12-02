@@ -19,5 +19,6 @@
 - Generate configuration files on first run in the OS config path.
 - Support documented CLI and environment overrides.
 - Keep allowlist, blocklist, and GeoIP settings aligned with their feature PARTs.
+- Merge named provider entries by `name`; secrets belong in `secrets.yml` and area files own their documented sections.
 
 For complete details, see AI.md PART 5, 6, 12.

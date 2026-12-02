@@ -17,6 +17,7 @@
 ## Key rules
 
 - Keep REST, OpenAPI, GraphQL, and route inventories synchronized.
+- Use operation-specific request/response schemas and match mounted routes to their documented conditions.
 - Health and version responses match PART 13.
 - TLS and ACME follow PART 15 failure handling.
 

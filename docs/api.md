@@ -249,3 +249,46 @@ Custom-domain endpoints are available when the application database is configure
 The panel SSL PATCH accepts `enabled`, `email`, `challenge`, `staging`, `dns_provider`, and optional `dns_credentials` as a flat JSON object. Omitting `dns_credentials` preserves the currently saved credentials. Responses show only masked values. Changes require a server restart.
 
 The public security status page is `/server/security/report/{tracking_id}` and uses a daily-use token in its URL; there is intentionally no API mirror. The security overview and machine-readable `/.well-known/security.txt` expose the rotating one-shot contact ID. Security report bodies and researcher contact details are encrypted in storage.
+# Compliance standards API
+
+`GET /api/{api_version}/server/{admin_path}/compliance/standards` returns the
+supported standards and enabled states. `PATCH` accepts exactly
+`{"standard":"gdpr","enabled":true}` and atomically updates one standard.
+Changes emit a `compliance.standard_enabled` or
+`compliance.standard_disabled` audit event; idempotent updates emit none.
+
+`GET /api/{api_version}/server/{admin_path}/compliance` returns the enabled
+standards, assessed controls, deterministic scores, and findings. Product
+controls without a runtime check are marked `not_assessed`; operator controls
+are excluded from scores. `POST .../compliance/report` queues an immutable
+snapshot and returns `202` with `report_id`; `GET .../compliance/report/{id}`
+returns `202` while queued and `200` with the completed snapshot. Breach records
+are created with `POST .../compliance/breach` and updated with
+`PATCH .../compliance/breach/{id}`. `GET .../compliance/audit` supports
+`cursor`, `limit` (1–100), `event`, `after`, and `before` filters.
+
+The privacy administration API is
+`GET/PATCH /api/{api_version}/server/{admin_path}/privacy`. The web settings
+API is `GET/PATCH /api/{api_version}/server/{admin_path}/web`, with nested
+robots, security.txt, and well-known settings and preview routes. The
+`/server/tracking.js` endpoint returns provider code only for an opted-in
+visitor on a clearnet request; it returns `404` when tracking is disabled,
+consent is absent, or the request uses Tor or I2P.
+
+| Method | Path | Authentication | Purpose |
+|---|---|---|---|
+| GET/PATCH | `/api/{api_version}/server/{admin_path}/privacy` | Server Admin Bearer token | Read or update privacy and consent settings |
+| GET/PATCH | `/api/{api_version}/server/{admin_path}/web` | Server Admin Bearer token | Read or update CORS and the root health alias |
+| GET/PATCH | `/api/{api_version}/server/{admin_path}/web/robots` | Server Admin Bearer token | Read or update crawler allow/deny paths |
+| GET | `/api/{api_version}/server/{admin_path}/web/robots/preview` | Server Admin Bearer token | Preview the generated robots.txt body |
+| GET/PATCH | `/api/{api_version}/server/{admin_path}/web/security` | Server Admin Bearer token | Read or update security.txt contacts and expiry |
+| GET | `/api/{api_version}/server/{admin_path}/web/security/preview` | Server Admin Bearer token | Preview the generated security.txt body |
+| GET/PATCH | `/api/{api_version}/server/{admin_path}/web/well-known` | Server Admin Bearer token | Read entries or set security contact and expiry |
+| GET | `/api/{api_version}/server/{admin_path}/web/well-known/preview/{name}` | Server Admin Bearer token | Preview a supported well-known resource |
+| GET/PATCH | `/api/{api_version}/server/{admin_path}/compliance/standards` | Server Admin Bearer token | Read or update one standard's enabled state |
+| GET | `/api/{api_version}/server/{admin_path}/compliance` | Server Admin Bearer token | Read control assessments, scores, and findings |
+| POST | `/api/{api_version}/server/{admin_path}/compliance/report` | Server Admin Bearer token | Queue an immutable assessment snapshot |
+| GET | `/api/{api_version}/server/{admin_path}/compliance/report/{report_id}` | Server Admin Bearer token | Read report status or completed snapshot |
+| POST/PATCH | `/api/{api_version}/server/{admin_path}/compliance/breach[/{breach_id}]` | Server Admin Bearer token | Create a breach or update its status and containment |
+| GET | `/api/{api_version}/server/{admin_path}/compliance/audit` | Server Admin Bearer token | Read compliance audit events using cursor and time/event filters |
+

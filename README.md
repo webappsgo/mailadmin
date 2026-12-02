@@ -87,7 +87,7 @@ See the [admin guide](https://webappsgo-mailadmin.readthedocs.io/en/latest/admin
 
 ## 🛠️ Development
 
-Go builds and checks run through Docker with `CGO_ENABLED=0`. `make build` produces debug binaries for Linux and FreeBSD on amd64 and arm64; `make test` runs vet, staticcheck, golangci-lint, vulnerability scanning, shell checks, unit tests with coverage, and binary checks. `make release` creates production artifacts without tagging or publishing.
+Go builds and checks run through Docker with `CGO_ENABLED=0`. `make build` produces debug binaries for Linux and FreeBSD on amd64 and arm64; `make test` runs vet, staticcheck, golangci-lint, vulnerability scanning, shell checks, unit tests with coverage, and binary checks. Run `./tests/e2e.sh` for the browser suite and `./tests/incus.sh` for systemd and OpenRC service lifecycles. `make release` creates production artifacts without tagging or publishing.
 
 | Target | Purpose |
 |--------|---------|

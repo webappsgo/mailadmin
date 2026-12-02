@@ -1,4 +1,4 @@
-# Optional Feature Rules (PART 34-36)
+# Activated Optional Feature Rules (PART 34-36)
 
 ⚠️ **These rules are NON-NEGOTIABLE. Violations are bugs.** ⚠️
 
@@ -16,8 +16,8 @@
 
 ## Key rules
 
-- SPEC.md activates multi-user, organizations, and custom domains in this project.
+- SPEC.md activates multi-user, organizations, and custom domains; every requirement in all three PARTs is mandatory here.
 - Preserve exactly-one-owner and invitation lifecycle requirements.
 - Keep user, Org, mail-domain, and custom-panel-domain ownership distinct.
 
-For complete details, see AI.md PART 34, 35, 36.
+For complete details, see AI.md PART 34, 35, 36 and SPEC.md.

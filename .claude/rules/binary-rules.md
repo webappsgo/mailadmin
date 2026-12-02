@@ -17,6 +17,7 @@
 ## Key rules
 
 - Binary names follow IDEA.md/SPEC.md identity and the Makefile matrix.
+- This project ships Linux and FreeBSD server and client binaries for amd64 and arm64 only.
 - Help and version output must work in containers and honor NO_COLOR.
 - The optional agent follows PART 33 requirements when activated.
 

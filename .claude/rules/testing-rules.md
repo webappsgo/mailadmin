@@ -19,5 +19,6 @@
 - run_tests.sh invokes only the basic Docker tier; other suites are explicit.
 - Use the shared project cache and scoped run directories.
 - Translation parity and WCAG requirements apply across supported locales/pages.
+- Run the standalone `tests/e2e.sh` and `tests/incus.sh` explicitly; `make test` runs only the basic Docker tier.
 
 For complete details, see AI.md PART 29, 30, 31.

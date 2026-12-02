@@ -19,5 +19,6 @@
 - Root files and directories follow AI.md's project file tables.
 - Source directories use the prescribed singular package names.
 - Config and runtime data are generated at runtime, not committed.
+- Root files must be on the exhaustive allowlist; `AGENTS.md` is an exact regular-file copy of `CLAUDE.md`.
 
 For complete details, see AI.md PART 2, 3, 4.

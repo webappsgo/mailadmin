@@ -18,5 +18,6 @@
 
 - Service files and package behavior follow OS-specific PARTS 24 and 25.
 - Preserve useful operator diagnostics and safe rollback on failure.
+- Native systemd and OpenRC containers use host paths and PID behavior rather than application-container paths.
 
 For complete details, see AI.md PART 24, 25.

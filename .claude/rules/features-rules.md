@@ -19,5 +19,6 @@
 - Scheduler work is internal and persistent where the spec requires it.
 - Metrics are internal-only and expose only documented measurements.
 - Updates, privileges, backups, and notifications follow their dedicated PARTs.
+- Do not expose secret-bearing settings in admin pages, audit events, backups, or diagnostic output.
 
 For complete details, see AI.md PART 18, 19, 20, 21, 22, 23.

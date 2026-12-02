@@ -15,6 +15,7 @@
 - Recheck the current spec after groups of changes and before completion.
 - Keep IDEA.md as WHAT and AI.md as HOW; update IDEA.md when shipped behavior changes.
 - Fix findings directly; use TODO.AI.md only for unfinished project implementation and the SERVER inbox only for AI.md defects.
+- Return to the original PART after every cross-reference and finish reading the active section.
 
 ## Key rules
 

@@ -19,5 +19,6 @@
 - Keep branding, SEO, sitemap, static assets, and public routes in sync.
 - Admin navigation, dashboard, forms, and settings follow the exact spec.
 - Test HTML, plain text, and JSON where the route contract requires them.
+- Each settings form must work without JavaScript and use the exact documented fields and API service operation.
 
 For complete details, see AI.md PART 16, 17.
