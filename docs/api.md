@@ -26,7 +26,8 @@ Canonical API paths use `/api/{api_version}`. The default `server.api_version` i
 | POST | `/api/{api_version}/server/auth/passkey/verify` | Public; ceremony ID | Verify an assertion; issue a 24-hour Bearer token or complete the partial-token MFA flow |
 | GET | `/api/v1/users/security/sessions` | User Bearer token | List only the current user's active sessions |
 | DELETE | `/api/v1/users/security/sessions/{session_id}` | User Bearer token with write scope | Revoke one of the current user's sessions |
-| POST | `/api/v1/users/security/password` | User Bearer token | Change the account password with current-password verification and the configured password policy/history |
+| POST | `/api/v1/users/security/password` | User Bearer token | Change the account password with current-password verification and the configured password policy/history; revoke active browser sessions |
+| POST | `/api/v1/server/auth/password/change-required` | Restricted Bearer token | Complete an expired or temporary password change; success clears the token restriction in place |
 | GET | `/api/{api_version}/users/tokens` | User Bearer token | List the authenticated user's API tokens with name, scope, expiry, creation time, last use, and redacted prefix |
 | POST | `/api/{api_version}/users/tokens` | User Bearer token with write scope | Create a token using `name`, `scope` (`global`, `read-write`, or `read`), and `expiration` (`never`, `7d`, `1m`, `6m`, `1y`, or `custom:YYYY-MM-DD`); returns the raw token once |
 | GET | `/api/{api_version}/users/tokens/{token_id}` | User Bearer token | Read details for one token owned by the authenticated user |
@@ -96,6 +97,8 @@ Canonical API paths use `/api/{api_version}`. The default `server.api_version` i
 | POST | `/api/v1/server/{admin_path}/email/templates/{name}/reset` | Admin Bearer token | Delete the custom template and restore the embedded default |
 | GET | `/api/v1/server/{admin_path}/security/ratelimit` | Admin Bearer token | Read the active request thresholds and windows |
 | PATCH | `/api/v1/server/{admin_path}/security/ratelimit` | Admin Bearer token | Partially update validated request thresholds and windows; rate limiting remains enabled |
+| GET | `/api/{api_version}/server/{admin_path}/security/settings` | Admin Bearer token | Read the password policy, account lockout, IP blocking, and security report retention settings |
+| PATCH | `/api/{api_version}/server/{admin_path}/security/settings` | Admin Bearer token | Replace validated lockout, IP-block, and report-retention settings |
 | GET | `/api/{api_version}/server/{admin_path}/security/allowlist` | Admin Bearer token | List configured and administrator-added IP/CIDR entries with pagination (`page`, `limit`) |
 | POST | `/api/{api_version}/server/{admin_path}/security/allowlist` | Admin Bearer token | Add an IP or CIDR with optional `description`; entries record the authenticated administrator |
 | DELETE | `/api/{api_version}/server/{admin_path}/security/allowlist/{id}` | Admin Bearer token | Remove a configured or administrator-added entry by its returned ID |
@@ -111,6 +114,16 @@ Canonical API paths use `/api/{api_version}`. The default `server.api_version` i
 | GET | `/api/{api_version}/server/{admin_path}/security/tokens?page=1&limit=250` | Admin Bearer token | List paginated token metadata for all owners; raw tokens and hashes are never returned |
 | DELETE | `/api/{api_version}/server/{admin_path}/security/tokens/{id}` | Admin Bearer token with write scope | Revoke one API token by numeric database ID |
 | POST | `/api/{api_version}/server/{admin_path}/security/tokens/{id}/rotate` | Admin Bearer token with write scope | Rotate one token and return the replacement secret once; only its SHA-256 hash is stored |
+| GET, PATCH | `/api/{api_version}/server/{admin_path}/security/auth` | Admin Bearer token | Read password policy and provider summaries; PATCH accepts the policy fields or `{ "providers": { "oidc": { "enabled": true } } }` to update provider-family settings |
+| GET, POST | `/api/{api_version}/server/{admin_path}/security/auth/oidc/providers` | Admin Bearer token | List safe OIDC configuration or save one provider from JSON; client secrets are write-only and stored in `secrets.yml` |
+| GET, PATCH, DELETE | `/api/{api_version}/server/{admin_path}/security/auth/oidc/providers/{provider}` | Admin Bearer token | Read safe configuration, replace, or delete one OIDC provider; secrets are never returned |
+| POST | `/api/{api_version}/server/{admin_path}/security/auth/oidc/providers/{provider}/test` | Admin Bearer token | Fetch and validate the OIDC discovery document and required endpoints |
+| GET, POST | `/api/{api_version}/server/{admin_path}/security/auth/ldap/providers` | Admin Bearer token | List safe LDAP configuration or save one provider from JSON; bind passwords are write-only and stored in `secrets.yml` |
+| GET, PATCH, DELETE | `/api/{api_version}/server/{admin_path}/security/auth/ldap/providers/{provider}` | Admin Bearer token | Read safe configuration, replace, or delete one LDAP provider; bind passwords are never returned |
+| POST | `/api/{api_version}/server/{admin_path}/security/auth/ldap/providers/{provider}/test` | Admin Bearer token | Bind the service account and search a sample user; accepts a sample `username` |
+| GET, POST | `/api/{api_version}/server/{admin_path}/security/auth/saml/providers` | Admin Bearer token | List safe SAML configuration or save one provider from JSON |
+| GET, PATCH, DELETE | `/api/{api_version}/server/{admin_path}/security/auth/saml/providers/{provider}` | Admin Bearer token | Read safe configuration, replace, or delete one SAML provider |
+| POST | `/api/{api_version}/server/{admin_path}/security/auth/saml/providers/{provider}/test` | Admin Bearer token | Fetch and validate IdP metadata XML |
 | GET | `/api/v1/server/{admin_path}/stats` | Admin Bearer token | Read aggregate request totals, rolling 24-hour requests, and active connections |
 | GET | `/api/v1/server/{admin_path}/pages/help` | Admin Bearer token | Read the editable public help Markdown |
 | PATCH | `/api/v1/server/{admin_path}/pages/help` | Admin Bearer token | Update the public help Markdown |
@@ -234,6 +247,18 @@ Server Admin organization moderation is separate from organization membership ma
 `/server/healthz` is the canonical public health page and negotiates HTML, human-readable text, or JSON. `/api/healthz` is the unversioned machine-readable alias; API health returns JSON by default and ordered dotted-key text for `Accept: text/plain`. `/healthz` is mounted only when `server.healthz.root.enabled` is true and uses the same handler as `/server/healthz`. Health status is one of `healthy`, `degraded`, `restart_required`, `unhealthy`, `maintenance`, or `shutting_down`; unhealthy, maintenance, and shutting-down responses use HTTP 503, while the other states use HTTP 200. Public health includes version/build/runtime information, cluster and feature state, component checks, and aggregate request counts. Health probes and `/server/metrics` are excluded from the persisted request totals; the active-connection count includes the health request itself. Setup verification accepts a URL-encoded `token` field and does not complete setup; the browser setup wizard submits completion to its native server-rendered POST route.
 
 The JSON health response includes `public_ips.ipv4`, `public_ips.ipv6`, and `public_ips.last_checked`. IPv4 is discovered through an external address lookup and IPv6 from an active interface with a global unicast address. Discovery runs at startup and every 12 hours; either address is omitted when unavailable.
+
+## External provider administration
+
+The Server Admin provider-management API is available at
+`/api/{api_version}/server/{admin_path}/security/auth/{oidc,ldap,saml}/providers`.
+All operations require an operator Bearer token and are intentionally omitted
+from the public OpenAPI document. Each provider family supports `GET` and `POST` on the
+collection, `GET`, `PATCH`, and `DELETE` on `/{provider}`, and `POST` on
+`/{provider}/test`. Provider secrets are write-only and never appear in
+responses. LDAP tests accept a sample `username`. These routes configure and
+test providers; external login, callbacks, account mapping, and provisioning
+are not implemented, so enabling a provider does not enable sign-in.
 
 Admin profile routes accept only `Authorization: Bearer {token}` and only allow the matching admin username owned by that token. Cookie sessions and CSRF headers are not API credentials. Admin API tokens are SHA-256 hashed at rest and are displayed only when first issued or regenerated.
 

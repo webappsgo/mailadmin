@@ -10,6 +10,14 @@ Protected routes fail closed if authentication is not configured. Mailbox, organ
 
 Rate limiting is always enabled. Read, write, health, and global-burst requests are counted per source IP or valid Bearer credential hash. Token and restore operations use the strict policy, keyed per owner for authenticated requests and per IP otherwise. Login requests are limited per IP and account identifier, and failed password attempts or invalid Bearer credentials lock the source IP for the configured authentication-failure window. The lockout applies to subsequent requests from that IP until the sliding-window count falls below the limit. Limited requests return HTTP 429 with a `Retry-After` value. Counters use the server database and switch to process-local counters with one warning if that counter store is unavailable; the fallback resets when the process restarts. Authentication failures do not reveal whether an account exists.
 
+## Password lifecycle
+
+The shared policy at `server.security.password` applies to Server Admin and regular-user passwords. Password changes validate composition, reject the current or retained historical passwords, and record the previous Argon2id hash when history is enabled. Passwords issued by an invite or reset are marked temporary. When a password is temporary or past `max_age_days`, login creates a restricted session that can only log out or complete the required password change. Successful direct changes revoke the account's other browser sessions while preserving the session that made the change. Compliance modes enforce their documented minimums. Server Admins manage the policy at `/server/{admin_path}/security/auth`; lockout, IP-blocking, and closed-report retention controls are managed at `/server/{admin_path}/security/settings`.
+
+## External identity provider configuration
+
+Server Admins can manage named OIDC, LDAP, and SAML provider configuration from `/server/{admin_path}/security/auth/{oidc,ldap,saml}` or the matching protected provider CRUD APIs. Provider definitions and family enablement are written to `yaml.d/accounts.yml`; OIDC client secrets and LDAP bind passwords are stored separately in `secrets.yml` and omitted from responses. Admin test actions validate OIDC discovery, LDAP service bind and sample lookup, and SAML metadata. Provider login, identity mapping, and account provisioning are not implemented yet; enabling provider settings does not enable sign-in.
+
 ## Public endpoints and transport
 
 Health, version, about, static assets, and public information pages are unauthenticated. Use TLS at the application listener or a trusted reverse proxy. The server emits a content security policy and standard browser security headers; HSTS is sent only for TLS requests.

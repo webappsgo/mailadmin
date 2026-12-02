@@ -471,7 +471,18 @@ organization. Server administration pages require a Server Admin session.
 | GET | `/server/{admin_path}/mail/services` | Server Admin | Inspect and manage mail services. |
 | GET | `/server/{admin_path}/users` | Server Admin | Review regular-user accounts. |
 | GET | `/server/{admin_path}/orgs` | Server Admin | Review organizations. |
-| GET, POST | `/server/{admin_path}/security/auth` | Server Admin | Review external authentication provider availability and configure the shared password policy. |
+| GET, POST | `/server/{admin_path}/security/auth` | Server Admin | Configure the shared password policy and reach named OIDC, LDAP, and SAML provider management pages. |
+| GET, POST | `/server/{admin_path}/security/auth/oidc` | Server Admin | Configure named OIDC providers and provider-family enablement. |
+| GET, POST | `/server/{admin_path}/security/auth/oidc/new` | Server Admin | Add a named OIDC provider. |
+| GET, POST | `/server/{admin_path}/security/auth/oidc/{provider}` | Server Admin | Review or edit one OIDC provider and run its connection test. |
+| GET, POST | `/server/{admin_path}/security/auth/ldap` | Server Admin | Configure named LDAP providers and provider-family enablement. |
+| GET, POST | `/server/{admin_path}/security/auth/ldap/new` | Server Admin | Add a named LDAP provider. |
+| GET, POST | `/server/{admin_path}/security/auth/ldap/{provider}` | Server Admin | Review or edit one LDAP provider and run its connection test. |
+| GET, POST | `/server/{admin_path}/security/auth/saml` | Server Admin | Configure named SAML providers and provider-family enablement. |
+| GET, POST | `/server/{admin_path}/security/auth/saml/new` | Server Admin | Add a named SAML provider. |
+| GET, POST | `/server/{admin_path}/security/auth/saml/{provider}` | Server Admin | Review or edit one SAML provider and run its connection test. |
+| GET, POST | `/server/{admin_path}/security/settings` | Server Admin | Configure account lockout, automatic IP blocking, and security-report retention. |
+| GET, POST | `/server/auth/password/change-required` | Restricted authenticated account | Complete a required password change and rotate its cookie session. |
 | GET | `/users` | auth | User dashboard. |
 | GET | `/users/notifications` | auth | View notifications. |
 | GET | `/users/settings` | auth | Manage account settings. |
@@ -528,8 +539,19 @@ standard API error body defined by AI.md PART 14.
 
 | Method | Path | Auth | Purpose; request and response summary |
 |---|---|---|---|
+| POST | `/api/{api_version}/server/auth/password/change-required` | restricted bearer token | Change an expired or temporary account password with `{ "new_password" }`; the same token is unrestricted after success. |
 | POST | `/api/{api_version}/users/security/password` | user token | Change the authenticated user's account password with `{ "current_password", "new_password" }`; enforces shared policy and password history. |
-| GET, PATCH | `/api/{api_version}/server/{admin_path}/security/auth` | operator token | Read or update the shared password policy and external provider summaries. |
+| GET, PATCH | `/api/{api_version}/server/{admin_path}/security/auth` | operator token | Read or update the shared password policy and OIDC, LDAP, or SAML provider-family enablement. |
+| GET, POST | `/api/{api_version}/server/{admin_path}/security/auth/oidc/providers` | operator token | List or configure named OIDC providers; secret values are write-only. |
+| GET, PATCH, DELETE | `/api/{api_version}/server/{admin_path}/security/auth/oidc/providers/{provider}` | operator token | Read, update, or remove one OIDC provider. |
+| POST | `/api/{api_version}/server/{admin_path}/security/auth/oidc/providers/{provider}/test` | operator token | Test OIDC discovery and endpoint configuration. |
+| GET, POST | `/api/{api_version}/server/{admin_path}/security/auth/ldap/providers` | operator token | List or configure named LDAP providers; bind passwords are write-only. |
+| GET, PATCH, DELETE | `/api/{api_version}/server/{admin_path}/security/auth/ldap/providers/{provider}` | operator token | Read, update, or remove one LDAP provider. |
+| POST | `/api/{api_version}/server/{admin_path}/security/auth/ldap/providers/{provider}/test` | operator token | Test service bind and sample user/group lookup. |
+| GET, POST | `/api/{api_version}/server/{admin_path}/security/auth/saml/providers` | operator token | List or configure named SAML providers. |
+| GET, PATCH, DELETE | `/api/{api_version}/server/{admin_path}/security/auth/saml/providers/{provider}` | operator token | Read, update, or remove one SAML provider. |
+| POST | `/api/{api_version}/server/{admin_path}/security/auth/saml/providers/{provider}/test` | operator token | Fetch or validate IdP metadata. |
+| GET, PATCH | `/api/{api_version}/server/{admin_path}/security/settings` | operator token | Read security controls and update lockout, IP-block, and report-retention settings. |
 | GET, POST | `/api/{api_version}/mail/users` | user, org, or operator token | List mailboxes with filters and pagination, or create a mailbox with organization, domain, address, password, name, quota, and enabled state; returns mailbox data without credentials. |
 | GET, PUT, DELETE | `/api/{api_version}/mail/users/{id}` | user, org, or operator token | Read, update, or delete one mailbox in the caller's permitted tenant scope; update accepts mailbox fields and returns the credential-free mailbox. |
 | POST | `/api/{api_version}/mail/users/import` | operator token | Import mailbox rows from CSV; returns per-row results and counts. |
