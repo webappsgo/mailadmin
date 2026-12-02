@@ -25,6 +25,10 @@ as keys and lists external group names as values. The separate `admin_groups`
 list grants Server Admin access; a regular-user `admin` role mapping never
 grants Server Admin access. The provider pages offer unsaved starter presets
 that operators should review against their identity provider's actual groups.
+SAML single logout is controlled by each provider's `slo_enabled` setting and
+`idp_slo_url`. The URL must use HTTPS except for loopback development hosts;
+SP-initiated and IdP-initiated logout messages must be signed. Generated SP
+signing certificates are encrypted at rest and rotate before expiry.
 
 Organization invitations use `server.orgs.invite_expiration` in `yaml.d/accounts.yml`. The default is `7d`; configured values are `1d`, `7d`, `14d`, and `30d`. Invitation email delivery requires working SMTP and a configured `server.fqdn`.
 
