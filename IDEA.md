@@ -211,6 +211,7 @@ configuration values or log contents.
 
 ### Security decisions & exceptions
 
+- **SAML Service Provider library:** mailadmin uses `github.com/supatype/saml` v0.7.0, Supatype's maintained fork of `crewjam/saml`, from [github.com/supatype/saml](https://github.com/supatype/saml). It carries namespace binding and replay protections that address GO-2026-6909, which affects all upstream `crewjam/saml` releases without a fixed version. The project keeps the mandatory `govulncheck` gate enabled.
 - mailadmin runs with the permissions needed to read/write Postfix/Dovecot/
   SpamAssassin/ClamAV config files and control their services via systemd/
   OpenRC/launchd — this is an intentional, documented exception to
