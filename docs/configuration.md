@@ -17,6 +17,15 @@ The loader accepts legacy settings in `server.yml` while area-file migration is 
 | `yaml.d/metrics.yml` | `server.metrics` |
 | `yaml.d/app.yml` | Product-specific settings |
 
+OIDC, LDAP, and SAML provider names must start with a lowercase letter or
+number and contain only lowercase letters, numbers, `_`, or `-` (up to 63
+characters). The name `new` is reserved for the provider creation page route.
+Each provider's `role_mapping` uses role names (`admin`, `moderator`, `user`)
+as keys and lists external group names as values. The separate `admin_groups`
+list grants Server Admin access; a regular-user `admin` role mapping never
+grants Server Admin access. The provider pages offer unsaved starter presets
+that operators should review against their identity provider's actual groups.
+
 Organization invitations use `server.orgs.invite_expiration` in `yaml.d/accounts.yml`. The default is `7d`; configured values are `1d`, `7d`, `14d`, and `30d`. Invitation email delivery requires working SMTP and a configured `server.fqdn`.
 
 Organization creation uses `server.orgs.creation.mode` in `yaml.d/accounts.yml`. The default `open` mode allows authenticated regular users to create organizations. `admin_only` allows Server Admins to assign an active regular user as the initial owner; `disabled` prevents creation. In `invite` mode, Server Admins issue one-time creation codes from the organization administration page; each code is stored as a SHA-256 hash, can be revoked before use, and is consumed atomically when a user creates an organization.

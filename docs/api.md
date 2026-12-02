@@ -256,9 +256,7 @@ All operations require an operator Bearer token and are intentionally omitted
 from the public OpenAPI document. Each provider family supports `GET` and `POST` on the
 collection, `GET`, `PATCH`, and `DELETE` on `/{provider}`, and `POST` on
 `/{provider}/test`. Provider secrets are write-only and never appear in
-responses. LDAP tests accept a sample `username`. These routes configure and
-test providers; external login, callbacks, account mapping, and provisioning
-are not implemented, so enabling a provider does not enable sign-in.
+responses. LDAP tests accept a sample `username`. These routes configure and test providers. Enabled OIDC providers also support browser sign-in at `/server/auth/oidc/{provider}` with a callback at `/server/auth/oidc/{provider}/callback`; first-time auto-registered identities must confirm a username at `/server/auth/external/username`. LDAP providers can be listed at `/api/{api_version}/server/auth/ldap`, and credentials can be submitted to `/api/{api_version}/server/auth/ldap/{provider}`. Native-client OIDC bridges and SAML authentication are not available.
 
 Admin profile routes accept only `Authorization: Bearer {token}` and only allow the matching admin username owned by that token. Cookie sessions and CSRF headers are not API credentials. Admin API tokens are SHA-256 hashed at rest and are displayed only when first issued or regenerated.
 
