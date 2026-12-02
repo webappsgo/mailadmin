@@ -77,6 +77,12 @@ Canonical API paths use `/api/{api_version}`. The default `server.api_version` i
 | DELETE | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/passkey/{passkey_id}` | Admin Bearer token, matching username | Revoke one owned passkey |
 | POST | `/api/v1/server/{admin_path}/{admin_username}/profile/security/recovery-keys/ack` | Admin Bearer token, matching username | Acknowledge saved keys and activate pending TOTP or passkeys |
 | GET | `/api/v1/server/{admin_path}/settings` | Admin Bearer token | Read general server settings and pending-restart status |
+| GET | `/api/v1/server/{admin_path}/updates` | Admin Bearer token | Read update policy, running version, staged version, and pending-update state |
+| PATCH | `/api/v1/server/{admin_path}/updates` | Admin Bearer token | Update the channel, automatic installation, defer days, and minimum CLI/agent versions |
+| POST | `/api/v1/server/{admin_path}/updates/check` | Admin Bearer token | Check the configured release channel, persist the successful result, and return `current`, `latest`, `channel`, and `update_available` |
+| POST | `/api/v1/server/{admin_path}/updates/apply` | Admin Bearer token | Stage the verified update after receiving `{"confirm":"UPDATE"}`; returns `409 NOT_ELEVATED` with a manual command when startup privileges are insufficient |
+| POST | `/api/v1/server/{admin_path}/updates/dismiss` | Admin Bearer token | Dismiss the currently available version for this admin using `{"version":"x.y.z"}` |
+| POST | `/api/v1/server/{admin_path}/restart` | Admin Bearer token | Request a supervised restart after receiving `{"confirm":"RESTART"}` |
 | GET | `/api/v1/server/{admin_path}/branding` | Admin Bearer token | Read branding, SEO, and UI theme settings |
 | PATCH | `/api/v1/server/{admin_path}/branding` | Admin Bearer token | Update supported branding, SEO, and UI theme settings in `yaml.d/branding.yml` |
 | GET | `/api/v1/server/{admin_path}/email` | Admin Bearer token | Read SMTP readiness, host, port, username, TLS mode, sender, and whether a password is configured |
@@ -140,16 +146,17 @@ Canonical API paths use `/api/{api_version}`. The default `server.api_version` i
 | POST | `/api/{api_version}/orgs` | User Bearer token with write scope, or administrator token under `admin_only` | Create an organization using `name` and `slug`; in `invite` mode include the one-time `invite_code`, while `admin_only` requires an administrator-supplied active regular user's `owner_id` |
 | GET | `/api/{api_version}/orgs/{slug}` | Public; membership for private organizations | Read a public profile; private organizations return 404 unless the caller is an organization member |
 | PATCH | `/api/{api_version}/orgs/{slug}` | Organization owner or admin Bearer token | Update one or more of `name`, `description`, `website`, `location`, and `visibility` |
-| DELETE | `/api/{api_version}/orgs/{slug}` | Organization owner Bearer token | Permanently delete after submitting `{ "confirm_name": "…", "password": "…" }`; returns `{ "deleted": true }` |
+| DELETE | `/api/{api_version}/orgs/{slug}` | Organization owner Bearer token | Permanently delete after submitting `{ "confirm": "{slug}", "password": "…" }`; returns `204` |
 | GET, POST | `/api/{api_version}/orgs/{slug}/tokens` | Organization owner or admin Bearer token | List token metadata or create a token with `name`, `scope`, `expires_in` (`never`, `7d`, `1m`, `6m`, `1y`, or `custom`), and optional RFC3339 UTC `expires_at`; plaintext is returned only on creation |
 | GET, DELETE | `/api/{api_version}/orgs/{slug}/tokens/{token_id}` | Organization owner or admin Bearer token | Read token metadata or revoke it; token material is never returned |
-| GET, PATCH | `/api/{api_version}/orgs/{slug}/email` | Organization owner or admin Bearer token | Read or update the organization notification address and event preferences; a new address is pending until verified |
+| GET, PUT | `/api/{api_version}/orgs/{slug}/email` | Organization owner or admin Bearer token | Read the address and verification state; PUT accepts `{ "email": "…" }` and returns `202 pending_verification` for a new address |
 | GET | `/api/{api_version}/orgs/{slug}/security/audit` | Organization owner or admin Bearer token; Server Admins may review by slug snapshot | List append-only audit events with `limit` (1–100), opaque `cursor`, `from`, `to`, `event_type`, `actor`, `target`, and `q` filters |
 | POST | `/api/{api_version}/orgs/{slug}/security/audit/export` | Organization owner or admin Bearer token | Synchronously create a durable export using `{ "format": "json|csv|pdf", "from": "YYYY-MM-DD or RFC3339", "to": "YYYY-MM-DD or RFC3339", "event_type": "…", "actor": "…", "target": "…", "q": "…" }`; date and other filter fields are optional; returns `201` with export ID, SHA-256, and download URL; maximum 10000 events and 8 MiB |
 | GET | `/api/{api_version}/orgs/{slug}/security/audit/export/{export_id}` | Organization owner or admin Bearer token | Download a previously created org-scoped export with integrity checked against its SHA-256; JSON, CSV, or PDF content type follows the requested format |
 | GET | `/api/{api_version}/orgs/{slug}/security/audit/retention` | Organization owner or admin Bearer token; Server Admins may review by slug snapshot | Read the per-org retention period, default 730 days and minimum 90 days |
 | PATCH | `/api/{api_version}/orgs/{slug}/security/audit/retention` | Organization owner Bearer token | Set `{ "retention_days": 90..36500 }`; daily security cleanup removes older audit rows and their stored export artifacts |
-| GET | `/api/{api_version}/orgs/{slug}/security/sessions` | Organization owner or admin Bearer token | List active sessions belonging to organization members without exposing revocation identifiers |
+| GET | `/api/{api_version}/orgs/{slug}/security/sessions` | Organization owner or admin Bearer token | Paginated list with short opaque session IDs, user IDs, usernames, creation/last-seen timestamps, IP addresses, user agents, and pagination metadata |
+| DELETE | `/api/{api_version}/orgs/{slug}/security/sessions/{session_id}` | Organization owner or admin Bearer token | End one member session; org admins cannot end an owner's session |
 | GET | `/api/{api_version}/orgs/{slug}/settings` | Organization owner, admin, member, or scoped organization token | Read general settings, member defaults/count, and the caller's permissions |
 | PATCH | `/api/{api_version}/orgs/{slug}/settings` | Organization owner, admin, or scoped organization token | Update the organization name, description, website, location, visibility, member default role, and 2FA requirement |
 | GET | `/api/{api_version}/orgs/{slug}/members` | Public | List public profiles for a public organization; members of private organizations see all members and visibility-filtered profile fields |
@@ -157,6 +164,17 @@ Canonical API paths use `/api/{api_version}`. The default `server.api_version` i
 | GET, PATCH, DELETE | `/api/{api_version}/orgs/{slug}/members/{member_id}` | Organization member for reads; owner/admin for changes | Read a visibility-filtered profile, change a member role, or remove a member. The owner cannot be demoted or removed; only the owner can grant admin |
 | GET, POST | `/api/{api_version}/orgs/{slug}/invites` | Organization owner, admin, or scoped organization token | List pending invitations or send a verified-email invitation; an owner may invite admins, while an org admin may invite members only |
 | DELETE | `/api/{api_version}/orgs/{slug}/invites/{invite_id}` | Organization owner, admin, or scoped organization token | Revoke a pending invitation |
+
+Server Admin organization moderation is separate from organization membership management. List responses contain aggregate member counts and never include member email addresses or private profiles.
+
+| Method | Endpoint | Access | Behavior |
+|--------|----------|--------|----------|
+| GET | `/api/{api_version}/server/{admin_path}/moderation/orgs?cursor={cursor}&limit=50&status={status}&q={prefix}` | Server Admin Bearer token | List organizations with opaque cursor pagination; `limit` is 1–100 and `status` is `active`, `disabled`, or `deleted` |
+| GET | `/api/{api_version}/server/{admin_path}/moderation/orgs/{slug}` | Server Admin Bearer token | Read organization metadata, owner ID, update time, and aggregate member count |
+| POST | `/api/{api_version}/server/{admin_path}/moderation/orgs/{slug}/disable` | Server Admin Bearer token | Disable member access and writes; idempotent |
+| POST | `/api/{api_version}/server/{admin_path}/moderation/orgs/{slug}/enable` | Server Admin Bearer token | Re-enable a disabled organization; idempotent |
+| DELETE | `/api/{api_version}/server/{admin_path}/moderation/orgs/{slug}` | Server Admin Bearer token | Schedule permanent removal with `{ "confirm": true, "reason": "10 to 500 characters" }`; returns `202` and a purge time 30 days later while preserving audit snapshots |
+
 | GET, POST | `/api/v1/orgs/{slug}/mail/domains` | Organization member or operator Bearer token | List mail domains with pagination or create one for the organization in the path; the path supplies the tenant scope |
 | GET, PUT, DELETE | `/api/v1/orgs/{slug}/mail/domains/{id}` | Organization member or operator Bearer token | Read, update, or delete one mail domain in the organization; conflicting dependencies prevent deletion |
 | GET, POST | `/api/v1/orgs/{slug}/aliases` | Organization member or operator Bearer token | List or create aliases for the organization in the path |
