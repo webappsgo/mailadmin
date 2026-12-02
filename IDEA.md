@@ -478,7 +478,7 @@ organization. Server administration pages require a Server Admin session.
 | GET | `/users/settings/email` | auth | Manage account email and verification. |
 | GET | `/users/settings/notifications` | auth | Manage notification preferences. |
 | GET | `/users/security` | auth | View security overview. |
-| GET | `/users/security/password` | auth | Change the account password. |
+| GET, POST | `/users/security/password` | auth | View the account password form or change the account password with current-password verification, policy, and history checks. |
 | GET | `/users/security/2fa` | auth | Enroll or manage two-factor authentication. |
 | GET | `/users/security/recovery` | auth | Manage recovery keys. |
 | GET | `/users/security/passkeys` | auth | Manage passkeys. |
@@ -528,6 +528,7 @@ standard API error body defined by AI.md PART 14.
 
 | Method | Path | Auth | Purpose; request and response summary |
 |---|---|---|---|
+| POST | `/api/{api_version}/users/security/password` | user token | Change the authenticated user's account password with `{ "current_password", "new_password" }`; enforces shared policy and password history. |
 | GET, PATCH | `/api/{api_version}/server/{admin_path}/security/auth` | operator token | Read or update the shared password policy and external provider summaries. |
 | GET, POST | `/api/{api_version}/mail/users` | user, org, or operator token | List mailboxes with filters and pagination, or create a mailbox with organization, domain, address, password, name, quota, and enabled state; returns mailbox data without credentials. |
 | GET, PUT, DELETE | `/api/{api_version}/mail/users/{id}` | user, org, or operator token | Read, update, or delete one mailbox in the caller's permitted tenant scope; update accepts mailbox fields and returns the credential-free mailbox. |
