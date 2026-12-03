@@ -252,6 +252,8 @@ Server Admin organization moderation is separate from organization membership ma
 
 The JSON health response includes `public_ips.ipv4`, `public_ips.ipv6`, and `public_ips.last_checked`. IPv4 is discovered through an external address lookup and IPv6 from an active interface with a global unicast address. Discovery runs at startup and every 12 hours; either address is omitted when unavailable.
 
+`features.geoip` is always the string `"active"`; GeoIP dataset availability is reported by the corresponding `checks.geoip_*` entries. Database, cache, disk, and scheduler checks are refreshed by the scheduler every 30 seconds, and the health request returns that cached snapshot without running database probes.
+
 ## External provider administration
 
 The Server Admin provider-management API is available at
