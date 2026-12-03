@@ -49,6 +49,10 @@ Organization creation uses `server.orgs.creation.mode` in `yaml.d/accounts.yml`.
 | `server.app_name` | Display name | `mailadmin` |
 | `server.mode` | Runtime mode | `production` |
 | `server.timezone` | Time zone | `America/New_York` |
+| `server.scheduler.timezone` | Cron schedule time zone | `America/New_York` |
+| `server.scheduler.catch_up_window` | Maximum age of a missed task that runs after startup | `1h` |
+
+Scheduler task overrides live under `server.scheduler.tasks.<task_id>`. Each task accepts `enabled`, `schedule`, `retry_on_fail`, `retry_delay`, and `timeout`; task timeouts default to `1h`. Cron schedules use the scheduler timezone and embedded tzdata. The scheduler remains active even when individual tasks are disabled. `@every` schedules use elapsed time and are independent of timezone and daylight-saving changes.
 | `server.port` | One port, or quoted `HTTP,HTTPS` ports such as `"80,443"` | Random available port when omitted/invalid |
 | `server.address` | Listen address | `[::]` |
 | `server.fqdn` | Public host name | Empty until configured |
