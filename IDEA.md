@@ -498,6 +498,11 @@ organization. Server administration pages require a Server Admin session.
 | GET | `/users/settings` | auth | Manage account settings. |
 | GET | `/users/settings/email` | auth | Manage account email and verification. |
 | GET | `/users/settings/notifications` | auth | Manage notification preferences. |
+| GET | `/users/consents` | auth | Review consent history and current privacy preferences. |
+| GET | `/users/data/export` | auth | Request or review a personal data export. |
+| GET | `/users/data/export/{id}` | auth | Review a personal data export's status or download its completed archive. |
+| GET | `/users/data/requests/{request_id}` | auth | Review a personal data request and its status capability. |
+| GET | `/users/data/requests/{request_id}/status` | auth | Check a personal data request using its status capability. |
 | GET | `/users/security` | auth | View security overview. |
 | GET, POST | `/users/security/password` | auth | View the account password form or change the account password with current-password verification, policy, and history checks. |
 | GET | `/users/security/2fa` | auth | Enroll or manage two-factor authentication. |
