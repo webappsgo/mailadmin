@@ -5,6 +5,7 @@ Implementation order follows the AI.md dependency order: finish the foundation a
 ## Critical (P0)
 
 - [ ] Complete required server setup, identity, session, authorization, MFA, CSRF, rate limiting, audit/security logging, and tenant isolation across all routes and persistence methods.
+- [ ] Implement the PART 6 operator-token diagnostics suite at root `/debug/*`, including the secrets-backed `server.token` field and generation/loading path required by PART 5/11, constant-time Bearer authentication, sanitized diagnostics, and route-level tests.
 - [ ] Complete the Org-owned mail domain, virtual mailbox, alias, forward, and transport lifecycle for Server Admins and Org Owner/Member roles.
 - [ ] Implement custom panel domain ownership verification, host routing, certificate issuance/renewal, and failure handling from PART 36.
 - [ ] Remove any remaining explicit unimplemented behavior discovered during implementation and complete its required feature rather than masking it.
@@ -12,6 +13,7 @@ Implementation order follows the AI.md dependency order: finish the foundation a
 ## High (P1) — Required AI.md baseline and activated features
 
 - [ ] Complete the API inventory, authentication/scope rules, request validation, pagination, OpenAPI, GraphQL, and route integration coverage.
+- [ ] Complete PART 10 database conformance: add SQLite's separate write/read handles and transactional `Write`/`Read` store boundary with busy retries, WAL checkpoint shutdown and lock observability; make schema migration failures enter degraded service rather than exiting; and provide the configured libSQL/Turso and SQL Server drivers with dialect migrations.
 - [ ] Complete all server-rendered setup, Server Admin, mail-user, Organization, security, service, domain, queue, statistics, log, and custom-domain pages and forms.
 - [ ] Complete regular-user notifications: implement all required event sources (including shared-login recovery-key use), and add navigation, delivery, and real-time behavior.
 - [ ] Complete shared 2FA login and recovery: short-lived single-use partial sessions, web and API verification/recovery routes, user TOTP enrollment and acknowledgment, recovery-key management, passkeys, and user-owned session APIs/pages.
