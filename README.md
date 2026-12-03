@@ -122,6 +122,7 @@ no-JavaScript, accessibility, and browser viewport coverage.
 | Target | Purpose |
 |--------|---------|
 | `make build` | Build debug binaries for supported platforms |
+| `make dev` / `make local` | Run the Docker-based debug build |
 | `make test` | Run lint, vulnerability, test, coverage, and binary checks |
 | `make release` | Build production binaries, source archive, and checksums |
 | `make docker` | Build the container image locally without pushing |
