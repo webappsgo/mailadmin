@@ -204,7 +204,7 @@ Admin usernames cannot match a fixed Server Admin section name such as `settings
 
 ## Preferences and public pages
 
-`/server/preferences` provides the supported language preference. Theme preference and essential-cookie acknowledgment are stored in same-site cookies. Handwritten CSS is served under `/static/css/`; the runtime stylesheet is generated from notification-toast settings, and the configured accent stylesheet is generated from the validated UI accent color. Stamped static asset URLs use long-lived immutable caching, while unstamped assets are revalidated.
+`/server/preferences` provides the guest theme, language, cookie-consent, and CCPA controls. Preference cookies are written only after Preferences-category consent. `/server/preferences/sync` exports a canonical link and code for moving theme and language to another device; import is additive and never transfers consent, CCPA choice, build stamps, or credentials. Reset clears app-set non-credential cookies and browser storage while preserving sign-in credentials. Handwritten CSS is served under `/static/css/`; the runtime stylesheet is generated from notification-toast settings, and the configured accent stylesheet is generated from the validated UI accent color. Stamped static asset URLs use long-lived immutable caching, while unstamped assets are revalidated.
 
 The JSON response from `/server/healthz` includes the latest discovered public IPv4 and IPv6 addresses and their check time. IPv4 uses an external lookup; IPv6 uses the first active interface address that is globally routable. Discovery runs at startup and every 12 hours.
 

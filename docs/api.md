@@ -8,6 +8,24 @@ Canonical API paths use `/api/{api_version}`. The default `server.api_version` i
 - GraphQL workbench: `/server/docs/graphql`; query-only endpoint: `/api/{api_version}/server/graphql` and the direct alias `/api/graphql`.
 - GraphQL exposes `serverAbout`, `serverVersion`, the public `health` query, and generated fields for listed public REST `GET` operations. Owner-, operator-, token-, and service-authenticated reads remain REST-only. Health checks and statistics are lists of named entries so their keys can vary without changing the GraphQL schema. GraphQL accepts queries over GET and POST and does not expose mutations.
 
+## Guest preferences
+
+Guest preferences use browser cookies and require no account. Preference writes
+are accepted only after the browser has consented to the Preferences cookie
+category. The API does not require a bearer token or CSRF token because it only
+sets these non-credential cookies.
+
+| Method | Path | Behavior |
+|---|---|---|
+| GET | `/api/{api_version}/server/preferences` | Return the effective `theme`, `lang`, and app preference map. |
+| GET | `/api/{api_version}/server/preferences/sync` | Return the effective preferences plus a portable `url` and unpadded base64url `code`. |
+| GET | `/api/{api_version}/server/preferences/sync/import` | Validate and apply exportable values from query parameters and optional `code`; never writes consent or credential cookies. |
+| POST | `/api/{api_version}/server/preferences` | Partially save valid preference fields from JSON or form data. Returns `400 VALIDATION_FAILED` only when no supplied value is valid. |
+
+The web page and its API mirror share the stateless import/export encoding.
+Imports are additive, reject unsafe redirects, and return `303` from web routes.
+The `cookie_consent`, `ccpa_opt_out`, and build stamp cookies are never exported.
+
 The committed OpenAPI and GraphQL schema snapshots are generated from the registered API routes. `src/swagger/openapi.json` and `src/graphql/schema.graphql` are generated source assets: do not edit them by hand. Build, test, and CI checks generate candidates under the project temporary directory and compare them with these snapshots; update the snapshots only after an intentional API contract change.
 
 ## Implemented endpoints
