@@ -6,7 +6,7 @@ Canonical API paths use `/api/{api_version}`. The default `server.api_version` i
 
 - OpenAPI explorer: `/server/docs/swagger`; generated JSON: `/api/{api_version}/server/swagger` and the direct alias `/api/swagger`.
 - GraphQL workbench: `/server/docs/graphql`; query-only endpoint: `/api/{api_version}/server/graphql` and the direct alias `/api/graphql`.
-- GraphQL exposes `serverAbout`, `serverVersion`, the public `health` query, and generated fields for listed public REST `GET` operations. Owner-, operator-, token-, and service-authenticated reads remain REST-only. Health checks and statistics are lists of named entries so their keys can vary without changing the GraphQL schema. GraphQL accepts queries over GET and POST and does not expose mutations.
+- GraphQL exposes `apiRoot`, `serverAbout`, `serverVersion`, the public `health` query, and generated fields for listed public REST `GET` operations. Owner-, operator-, token-, and service-authenticated reads remain REST-only. Health checks and statistics are lists of named entries so their keys can vary without changing the GraphQL schema. GraphQL accepts queries over GET and POST and does not expose mutations.
 
 ## Guest preferences
 
@@ -32,6 +32,8 @@ The committed OpenAPI and GraphQL schema snapshots are generated from the regist
 
 | Method | Path | Authentication | Response |
 |---|---|---|---|
+| GET | `/api/{api_version}` | Public | The same standard-envelope API discovery document as `/api/autodiscover`; `/api/{api_version}/` permanently redirects here |
+| GET | `/api/autodiscover` | Public | API version, application name and version, public origins, exposed Tor/I2P addresses, and CLI/agent release versions; never includes settings or configuration schema |
 | GET | `/api/v1/server/healthz` | Public | Public-safe status, build/runtime details, enabled features, component checks, aggregate request statistics, and the last discovered public IPv4/IPv6 addresses |
 | GET | `/api/{api_version}/server/metrics[/{service}]` | Matching Prometheus, Grafana, or Loki bearer token | Prometheus exposition at the base path; Grafana dashboard JSON at `/grafana`; sanitized Loki delivery status at `/loki` |
 | GET | `/api/metrics[/{service}]` | Matching per-service bearer token | Unversioned alias for the active API version; same handlers as the versioned metrics paths |
