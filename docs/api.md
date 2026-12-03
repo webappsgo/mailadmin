@@ -323,3 +323,32 @@ consent is absent, or the request uses Tor or I2P.
 | POST/PATCH | `/api/{api_version}/server/{admin_path}/compliance/breach[/{breach_id}]` | Server Admin Bearer token | Create a breach or update its status and containment |
 | GET | `/api/{api_version}/server/{admin_path}/compliance/audit` | Server Admin Bearer token | Read compliance audit events using cursor and time/event filters |
 
+## Regular-user privacy API
+
+These routes require the authenticated regular-user token and are always scoped
+to that account. Fresh identity verification is a separate
+`POST /api/{api_version}/users/reauthenticate` call with the current password
+and, when enrolled, a TOTP code, recovery key, or passkey assertion. The proof
+is bound to the exact session or token and can be consumed once by an export,
+deletion, or cancellation request. Passkey clients first obtain a five-minute
+challenge from `/api/{api_version}/users/reauthenticate/passkey/challenge`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/{api_version}/users/data/export` | Queue the caller's export and return `202` with its request ID and status URL |
+| GET | `/api/{api_version}/users/data/requests/{request_id}` | Read the caller's request state |
+| GET | `/api/{api_version}/users/data/export/{export_id}` | Download the caller's ready export |
+| POST | `/api/{api_version}/users/data/delete` | Queue deletion after `{"confirm":true}` and return `202`; organization owners receive `409 ORG_OWNERSHIP_TRANSFER_REQUIRED` |
+| POST | `/api/{api_version}/users/data/delete/{request_id}/cancel` | Cancel a queued deletion with fresh identity proof |
+| GET | `/api/{api_version}/users/consents` | Read current consent values and append-only history |
+| PATCH | `/api/{api_version}/users/consents` | Append `preferences` and/or `analytics` boolean choices; `essential` and unknown fields are rejected |
+| POST | `/api/{api_version}/users/consents/import` | Import the current percent-encoded compact cookie snapshot using `cookie_consent` |
+
+Requests move through `queued`, `processing`, then `ready` or `failed` for an
+export; deletion ends in `completed`, `cancelled`, or `failed`. Repeated active
+requests of the same kind return the existing request. Exports use JSON format
+1, are encrypted at rest, and expire seven days after readiness. A deletion
+request returns its random status capability only once; only its SHA-256 hash
+is stored. Account data removal is transactional, while request metadata is
+anonymized and retained for 30 days after its terminal state.
+

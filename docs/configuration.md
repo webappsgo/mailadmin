@@ -111,6 +111,31 @@ Custom panel domains are configured under `server.features.custom_domains` and a
 
 The application also discovers its public IPv4 address through an external lookup and its first eligible global IPv6 interface address at startup, then refreshes both every 12 hours. The latest values and check time appear in `/server/healthz` and provide DNS routing targets; DNS TXT ownership verification remains independent of these addresses.
 
+## Security data updates
+
+Security databases are stored outside the binary under the resolved application
+security directory. The built-in `cve_update` scheduler task refreshes the NVD
+database daily at 05:00 and runs once during startup when no valid dataset is
+present. NVD requests use 2,000-record pages, incremental modification windows
+of at most 120 days, and the documented unauthenticated or API-key rate limits.
+The complete merged dataset replaces `cve/nvd.json` atomically; a failed or
+incomplete update keeps the last valid file and freshness marker. The optional
+NVD key is read from `data.cve.api_key` in `secrets.yml`.
+
+| Key | Default | Behavior |
+|---|---|---|
+| `data.cve.source` | `https://services.nvd.nist.gov/rest/json/cves/2.0` | NVD CVE API endpoint |
+| `data.cve.filter_by_cpe` | `false` | `true` is rejected until reliable dependency-to-CPE mappings exist |
+| `data.cve.api_key` | Empty | Optional NVD rate-limit key; store it in `secrets.yml` |
+| `data.trivy.enabled` | `false` | Enables the Trivy OCI database pull during `cve_update` |
+| `data.trivy.source` | `ghcr.io/aquasecurity/trivy-db:2` | OCI reference for Trivy's database artifact |
+
+The NVD and enabled Trivy freshness checks appear as `cve_nvd` and `trivy_db`
+in `/server/healthz`. A missing or invalid dataset reports `error`; a dataset
+older than 72 hours reports `degraded`. These noncritical checks degrade overall
+health without preventing startup or entering maintenance mode. Trivy updates
+are skipped while the stored metadata's `NextUpdate` is still in the future.
+
 ## Environment values
 
 `MODE` and `TZ` are read as fallbacks when `server.mode` and `server.timezone` are absent. `MAILADMIN_CUSTOM_DOMAINS_MAX_PER_USER` and `MAILADMIN_CUSTOM_DOMAINS_MAX_PER_ORG` override their custom-domain limits. YAML values also support environment expansion, for example `password: ${DB_PASSWORD}`. Database password, URL, and token values in `secrets.yml` override the corresponding values in the main config. Keep required secret values present in the service environment and restrict access to process configuration.

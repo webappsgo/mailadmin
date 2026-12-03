@@ -51,6 +51,29 @@ When `server.users.enabled` is true and `server.users.registration.mode` is `ope
 
 The authenticated mailbox home at `/users` links to the account security overview at `/users/security`. The overview links to the account-password, authenticator, recovery-key, passkey, and active-session pages. `/users/security/password` changes the user's sign-in password after current-password verification and enforces the shared policy and history. Its bearer API mirror is `POST /api/{api_version}/users/security/password`. `/users/security/sessions` lists only the current user's unexpired sessions and supports CSRF-protected revocation. The bearer API provides `GET /api/{api_version}/users/security/sessions` and `DELETE /api/{api_version}/users/security/sessions/{session_id}` with user ownership and write-scope checks. `/users/security/passkeys` supports password reauthentication before registration, device-bound WebAuthn registration, naming, and revocation. The first passkey stays pending until the user saves and acknowledges its one-time recovery keys; a pending setup expires after 15 minutes. The versioned bearer API exposes list, registration, rename, and revocation under `/api/{api_version}/users/security/passkeys`, scoped to the authenticated user. Organization owners and admins can review paginated member sessions at `/orgs/{slug}/security/sessions` and revoke individual sessions with CSRF-protected forms; the API uses short opaque session IDs, and org admins cannot end an owner's session. User TOTP and recovery keys remain pending until the one-time keys are explicitly acknowledged; the server-rendered and API flows enforce this step.
 
+## User data and consent
+
+When regular-user accounts are enabled, `/users/data/export` lets a signed-in
+user request an export or schedule account deletion. Both actions verify the
+current password and require a fresh second factor when MFA is enrolled. Export
+requests are asynchronous; their status page is `/users/data/requests/{id}` and
+ready files are downloaded from `/users/data/export/{id}`. Files are encrypted
+at rest, mode `0600`, and removed seven days after readiness. Exported data
+excludes password hashes, tokens, other subjects' data, internal security and
+abuse reports, and audit-log contents.
+
+Deletion requests require an explicit confirmation and are held for 24 hours.
+An account that owns an organization must transfer ownership first. The user
+can cancel a queued request after fresh identity verification. A one-time
+status capability is shown when the request is created; save it to check the
+terminal result at `/users/data/requests/{id}/status` after the account is
+removed. The capability is consumed once and never appears in the URL.
+
+`/users/consents` shows append-only consent history and lets the user update
+the optional preferences and analytics choices. Essential cookies remain
+required. Consent rows record the policy version and whether they came from an
+account update or an explicit import of the current browser consent.
+
 ## Server Admin pages
 
 Server Admin page routes and the mail, mailbox, organization, and custom-domain
