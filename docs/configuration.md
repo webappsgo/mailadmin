@@ -4,6 +4,14 @@ The server merges `server.yml`, `yaml.d/*.yml` and `yaml.d/*.yaml` in byte-wise 
 
 The loader accepts legacy settings in `server.yml` while area-file migration is supported. Prefer the owner file listed in the table below for new configuration. `server.yml` keeps node-specific listener, identity, database, cache, TLS, proxy, and cluster settings. `secrets.yml` keeps credentials and secret keys.
 
+Server console output preferences are `server.output.color` and
+`server.output.emoji`. `MAILADMIN_OUTPUT_COLOR` and
+`MAILADMIN_OUTPUT_EMOJI` override their config values; `auto` leaves the
+terminal defaults in effect. Color and emoji output require a TTY, `TERM=dumb`
+blocks configured decoration, and `NO_COLOR` disables automatic decoration.
+The CLI `--color=yes` flag can force ANSI color on a TTY but does not enable
+emoji output.
+
 | Area file | Configuration sections |
 |---|---|
 | `yaml.d/branding.yml` | `server.branding`, `server.seo`, `web.ui` |

@@ -85,6 +85,7 @@ This software includes the following third-party libraries. Each entry links to 
 | [github.com/aymanbagabas/go-osc52/v2](https://github.com/aymanbagabas/go-osc52/blob/v2.0.1/LICENSE) | v2.0.1 | MIT | Copyright (c) 2022 Ayman Bagabas |
 | [github.com/aymerick/douceur](https://github.com/aymerick/douceur/blob/v0.2.0/LICENSE) | v0.2.0 | MIT | Copyright (c) 2015 Aymerick JEHANNE |
 | [github.com/aziontech/azionapi-go-sdk](https://github.com/aziontech/azionapi-go-sdk/blob/v0.148.0/LICENSE) | v0.148.0 | MIT | Copyright (c) 2022 Azion Technologies |
+| [github.com/beevik/etree](https://github.com/beevik/etree/blob/v1.8.1/LICENSE) | v1.8.1 | BSD-2-Clause | Copyright 2015-2024 Brett Vickers. All rights reserved. |
 | [github.com/baidubce/bce-sdk-go](https://github.com/baidubce/bce-sdk-go/blob/v0.9.279/LICENSE) | v0.9.279 | Apache-2.0 | No copyright statement in upstream license notice |
 | [github.com/benbjohnson/clock](https://github.com/benbjohnson/clock/blob/v1.3.5/LICENSE) | v1.3.5 | MIT | Copyright (c) 2014 Ben Johnson |
 | [github.com/beorn7/perks](https://github.com/beorn7/perks/blob/v1.0.1/LICENSE) | v1.0.1 | MIT | Copyright (C) 2013 Blake Mizerany |
@@ -97,12 +98,15 @@ This software includes the following third-party libraries. Each entry links to 
 | [github.com/charmbracelet/bubbletea](https://github.com/charmbracelet/bubbletea/blob/v1.3.10/LICENSE) | v1.3.10 | MIT | Copyright (c) 2020-2025 Charmbracelet, Inc |
 | [github.com/charmbracelet/colorprofile](https://github.com/charmbracelet/colorprofile/blob/f60798e515dc/LICENSE) | v0.2.3-0.20250311203215-f60798e515dc | MIT | Copyright (c) 2020-2024 Charmbracelet, Inc |
 | [github.com/charmbracelet/lipgloss](https://github.com/charmbracelet/lipgloss/blob/v1.1.0/LICENSE) | v1.1.0 | MIT | Copyright (c) 2021-2023 Charmbracelet, Inc |
+| [github.com/chromedp/cdproto](https://github.com/chromedp/cdproto/blob/65de8f5d025b/LICENSE) | v0.0.0-20250403032234-65de8f5d025b | MIT | Copyright (c) 2016-2025 Kenneth Shaw |
+| [github.com/chromedp/chromedp](https://github.com/chromedp/chromedp/blob/v0.13.7/LICENSE) | v0.13.7 | MIT | Copyright (c) 2016-2025 Kenneth Shaw |
 | [github.com/charmbracelet/x/ansi](https://github.com/charmbracelet/x/blob/ansi/v0.10.1/ansi/LICENSE) | v0.10.1 | MIT | Copyright (c) 2023 Charmbracelet, Inc. |
 | [github.com/charmbracelet/x/cellbuf](https://github.com/charmbracelet/x/blob/2c3ea96c31dd/cellbuf/LICENSE) | v0.0.13-0.20250311204145-2c3ea96c31dd | MIT | Copyright (c) 2023 Charmbracelet, Inc. |
 | [github.com/charmbracelet/x/term](https://github.com/charmbracelet/x/blob/term/v0.2.1/term/LICENSE) | v0.2.1 | MIT | Copyright (c) 2023 Charmbracelet, Inc. |
 | [github.com/clbanning/mxj/v2](https://github.com/clbanning/mxj/blob/v2.7.0/LICENSE) | v2.7.0 | MIT | Copyright (c) 2012-2021 Charles Banning <clbanning@gmail.com>. All rights reserved. |
 | [github.com/cloudflare/circl](https://github.com/cloudflare/circl/blob/v1.6.3/LICENSE) | v1.6.3 | BSD-3-Clause | Copyright (c) 2019 Cloudflare. All rights reserved. |
 | [github.com/cretz/bine](https://github.com/cretz/bine/blob/v0.2.0/LICENSE) | v0.2.0 | MIT | Copyright (c) 2018 Chad Retz |
+| [github.com/coreos/go-oidc/v3](https://github.com/coreos/go-oidc/blob/v3.21.0/LICENSE) | v3.21.0 | Apache-2.0 | Copyright 2014 CoreOS, Inc. |
 | [github.com/dnsimple/dnsimple-go/v10](https://github.com/dnsimple/dnsimple-go/blob/v10.0.0/LICENSE.txt) | v10.0.0 | MIT | Copyright (c) 2014-2026 DNSimple Corporation; Copyright (c) 2014-2026 DNSimple Corporation. This is Free Software distributed under the [MIT License](LICENSE.txt). |
 | [github.com/dustin/go-humanize](https://github.com/dustin/go-humanize/blob/v1.0.1/LICENSE) | v1.0.1 | MIT | Copyright (c) 2005-2008 Dustin Sallings <dustin@spy.net> |
 | [github.com/exoscale/egoscale/v3](https://github.com/exoscale/egoscale/blob/v3.1.63/v3/LICENSE) | v3.1.63 | Apache-2.0 | Copyright 2014 exoscale(tm) |
@@ -123,6 +127,7 @@ This software includes the following third-party libraries. Each entry links to 
 | [github.com/go-errors/errors](https://github.com/go-errors/errors/blob/v1.0.1/LICENSE.MIT) | v1.0.1 | MIT | Copyright (c) 2015 Conrad Irwin <conrad@bugsnag.com> |
 | [github.com/go-jose/go-jose/v4](https://github.com/go-jose/go-jose/blob/v4.1.9/LICENSE) | v4.1.9 | Apache-2.0 | No copyright statement in upstream license notice |
 | [github.com/go-jose/go-jose/v4](https://github.com/go-jose/go-jose/blob/v4.1.9/json/LICENSE) | v4.1.9 | BSD-3-Clause | No copyright statement in upstream license notice |
+| [github.com/go-ldap/ldap/v3](https://github.com/go-ldap/ldap/blob/v3.4.15/LICENSE) | v3.4.15 | MIT | Copyright (c) 2011-2015 Michael Mitton; Portions copyright (c) 2015-2024 go-ldap Authors |
 | [github.com/go-logr/logr](https://github.com/go-logr/logr/blob/v1.4.4/LICENSE) | v1.4.4 | Apache-2.0 | No copyright statement in upstream license notice |
 | [github.com/go-logr/stdr](https://github.com/go-logr/stdr/blob/v1.2.2/LICENSE) | v1.2.2 | Apache-2.0 | No copyright statement in upstream license notice |
 | [github.com/go-ozzo/ozzo-validation/v4](https://github.com/go-ozzo/ozzo-validation/blob/v4.5.0/LICENSE) | v4.5.0 | MIT | Copyright (c) 2016, Qiang Xue |
@@ -230,6 +235,7 @@ This software includes the following third-party libraries. Each entry links to 
 | [github.com/regfish/regfish-dnsapi-go](https://github.com/regfish/regfish-dnsapi-go/blob/v0.2.0/LICENSE) | v0.2.0 | MIT | Copyright (c) 2024 regfish GmbH |
 | [github.com/remyoudompheng/bigfft](https://github.com/remyoudompheng/bigfft/blob/24d4a6f8daec/LICENSE) | v0.0.0-20230129092748-24d4a6f8daec | BSD-3-Clause | Copyright (c) 2012 The Go Authors. All rights reserved. |
 | [github.com/rivo/uniseg](https://github.com/rivo/uniseg/blob/v0.4.7/LICENSE.txt) | v0.4.7 | MIT | Copyright (c) 2019 Oliver Kuederle |
+| [github.com/russellhaering/goxmldsig](https://github.com/russellhaering/goxmldsig/blob/v1.6.1/LICENSE) | v1.6.1 | Apache-2.0 | No copyright statement in upstream license notice |
 | [github.com/sacloud/sacloud-sdk-go](https://github.com/sacloud/sacloud-sdk-go/blob/v0.7.0/api/iaas/LICENSE) | v0.7.0 | Apache-2.0 | No copyright statement in upstream license notice |
 | [github.com/sacloud/sacloud-sdk-go](https://github.com/sacloud/sacloud-sdk-go/blob/v0.7.0/api/iaas/naked/license.go) | v0.7.0 | Apache-2.0 | No copyright statement in upstream license notice |
 | [github.com/sacloud/sacloud-sdk-go](https://github.com/sacloud/sacloud-sdk-go/blob/v0.7.0/common/packages/LICENSE) | v0.7.0 | Apache-2.0 | No copyright statement in upstream license notice |
@@ -246,6 +252,8 @@ This software includes the following third-party libraries. Each entry links to 
 | [github.com/softlayer/softlayer-go](https://github.com/softlayer/softlayer-go/blob/v1.2.1/LICENSE) | v1.2.1 | Apache-2.0 | No copyright statement in upstream license notice |
 | [github.com/softlayer/xmlrpc](https://github.com/softlayer/xmlrpc/blob/5f089df7cb7e/LICENSE) | v0.0.0-20200409220501-5f089df7cb7e | MIT | Copyright (C) 2012 Dmitry Maksimov |
 | [github.com/sony/gobreaker/v2](https://github.com/sony/gobreaker/blob/v2.4.0/v2/LICENSE) | v2.4.0 | MIT | Copyright 2015 Sony Corporation |
+| [github.com/supatype/saml](https://github.com/supatype/saml/blob/v0.7.0/LICENSE) | v0.7.0 | BSD-2-Clause | Copyright (c) 2015, Ross Kinder |
+| [github.com/tdewolff/parse/v2](https://github.com/tdewolff/parse/blob/v2.8.16/LICENSE.md) | v2.8.16 | MIT | Copyright (c) 2015 Taco de Wolff |
 | [github.com/spf13/afero](https://github.com/spf13/afero/blob/v1.15.0/LICENSE.txt) | v1.15.0 | Apache-2.0 | No copyright statement in upstream license notice |
 | [github.com/spf13/cast](https://github.com/spf13/cast/blob/v1.10.0/LICENSE) | v1.10.0 | MIT | Copyright (c) 2014 Steve Francia |
 | [github.com/spf13/pflag](https://github.com/spf13/pflag/blob/v1.0.10/LICENSE) | v1.0.10 | BSD-3-Clause | Copyright (c) 2012 Alex Ogier. All rights reserved.; Copyright (c) 2012 The Go Authors. All rights reserved. |
@@ -313,6 +321,12 @@ This software includes the following third-party libraries. Each entry links to 
 BSD-3-Clause: neither the names of the copyright holders nor the names of their contributors may be used to endorse or promote products derived from this software without specific prior written permission.
 
 ## Apache License NOTICE Files
+
+### github.com/coreos/go-oidc/v3 v3.21.0
+
+Source: github.com/coreos/go-oidc/v3/NOTICE
+
+Copyright 2014 CoreOS, Inc
 
 ### github.com/matttproud/golang_protobuf_extensions v1.0.1
 

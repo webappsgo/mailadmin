@@ -25,6 +25,11 @@ saved credential.
 The TUI works with arrow keys or `j`/`k`, Enter, Escape, and Ctrl+C. Its login
 screen masks token input. From the menu, select a command and enter the
 arguments shown on screen. Select **Quit** or press Ctrl+C to leave.
+When first-run setup has no configured server and the terminal is `TERM=dumb`
+or narrower than 40 columns, the client uses inline prompts instead of the
+full-screen TUI. It tests the connection before saving the selected profile.
+Without TTY input and output, the client exits with a usage error that points
+to `server.primary` in `cli.yml`.
 
 ## Commands
 
@@ -43,8 +48,16 @@ Create and update read JSON request bodies from the named file. `--output`
 accepts `json`, `table`, or `plain`; `table` prints object collections as
 columns and `plain` prints object fields as key/value lines. `--color` accepts
 `auto`, `yes`, or `no`.
+Table headers and TUI accents use the shared terminal palette when color is
+enabled. `output.color` in `cli.yml` and `MAILADMIN_OUTPUT_COLOR` accept
+`auto`, `yes`, or `no`, with the environment value taking precedence over
+config. ANSI colors require a TTY; `NO_COLOR` disables automatic color, and
+`--color=yes` is the only override for `NO_COLOR` or `TERM=dumb` on a TTY.
 Use `--user @NAME` for a user path and `--user +NAME` for an organization
 path. The server still enforces authorization and tenant ownership.
+
+`--version` prints the binary name, version, seven-character commit, build
+date, Go version, and OS/architecture as plain text without ANSI color.
 
 The `--admin` command surface provides server operations that require
 administrative credentials:
@@ -93,3 +106,11 @@ failover is saved as the new primary.
 release includes the TUI. A build without native GUI support reports
 `gui_unavailable` when `gui` is forced. `--help` and `--version` always return
 immediately, and supplying a command always selects command-line mode.
+
+`--lang` selects a supported locale for the invocation. Otherwise the client
+uses `lang` in `cli.yml`, then `LC_ALL`, then `LANG`, and falls back to English
+for unsupported values. API requests include the selected locale in
+`Accept-Language`. Main, admin, and shell help; first-run setup; login prompts;
+core TUI/menu labels; and common setup, color, and display errors are translated
+in the six embedded locales. Remaining locally generated errors, status/admin
+output, and some result text still need full Part31 coverage.

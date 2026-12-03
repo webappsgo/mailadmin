@@ -37,8 +37,9 @@ The committed OpenAPI and GraphQL schema snapshots are generated from the regist
 | GET | `/api/{api_version}/users/tokens/{token_id}` | User Bearer token | Read details for one token owned by the authenticated user |
 | DELETE | `/api/{api_version}/users/tokens/{token_id}` | User Bearer token with write scope | Revoke one token owned by the authenticated user |
 | GET | `/api/v1/users/security/2fa` | User Bearer token | Read authenticator and pending-enrollment status |
-| POST | `/api/v1/users/security/2fa/enable` | User Bearer token with write scope | Verify setup and return one-time recovery keys; enrollment remains pending |
-| POST | `/api/v1/users/security/recovery-keys/ack` | User Bearer token with write scope | Acknowledge saved keys and activate pending TOTP or passkeys |
+| POST | `/api/v1/users/security/2fa/start` | User Bearer token with write scope; body `{ "password": "…" }` | Start TOTP enrollment and return the secret, QR payload and base64 PNG QR code |
+| POST | `/api/v1/users/security/2fa/verify` | User Bearer token with write scope; body `{ "code": "123456" }` | Verify TOTP and disclose recovery keys once with an `acknowledgement_id`; enrollment remains pending |
+| POST | `/api/v1/users/security/recovery-keys/ack` | User Bearer token with write scope; body `{ "acknowledgement_id": "…", "acknowledged": true }` | Consume the one-time acknowledgment and activate only its bound credential |
 | POST | `/api/v1/users/security/2fa/disable` | User Bearer token with write scope | Disable TOTP after factor verification |
 | GET | `/api/v1/users/security/recovery` | User Bearer token | Read recovery-key count and low-key warning without returning key values |
 | POST | `/api/v1/users/security/recovery/regenerate` | User Bearer token with write scope | Replace recovery keys after authenticator verification |
@@ -74,14 +75,14 @@ The committed OpenAPI and GraphQL schema snapshots are generated from the regist
 | GET | `/api/v1/server/{admin_path}/{admin_username}/notifications` | Admin Bearer token, matching username | Per-event WebUI and email preferences (`data.webui` and `data.email` maps) |
 | PATCH | `/api/v1/server/{admin_path}/{admin_username}/notifications` | Admin Bearer token, matching username | Replace event preference maps; required security events remain enabled |
 | GET | `/api/v1/server/{admin_path}/{admin_username}/profile/security` | Admin Bearer token, matching username | TOTP and passkey status |
-| POST | `/api/v1/server/{admin_path}/{admin_username}/profile/security/totp/setup` | Admin Bearer token, matching username | Begin TOTP enrollment after password verification |
-| POST | `/api/v1/server/{admin_path}/{admin_username}/profile/security/totp/enable` | Admin Bearer token, matching username | Verify TOTP and return one-time recovery keys while enrollment remains pending |
+| POST | `/api/v1/server/{admin_path}/{admin_username}/profile/security/totp/setup` | Admin Bearer token, matching username; body `{ "password": "…" }` | Begin TOTP enrollment and return the secret, QR payload, and base64 PNG QR code |
+| POST | `/api/v1/server/{admin_path}/{admin_username}/profile/security/totp/enable` | Admin Bearer token, matching username; body `{ "code": "123456" }` | Verify TOTP and return one-time recovery keys with an `acknowledgement_id`; enrollment remains pending |
 | POST | `/api/v1/server/{admin_path}/{admin_username}/profile/security/passkey/setup` | Admin Bearer token, matching username | Reauthenticate with the current password and return WebAuthn registration options |
 | POST | `/api/v1/server/{admin_path}/{admin_username}/profile/security/passkey/register` | Admin Bearer token, matching username | Verify attestation; return one-time recovery keys for the first passkey |
 | GET | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/passkeys` | Admin Bearer token, matching username | List the authenticated admin's active passkeys |
 | PATCH | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/passkey/{passkey_id}` | Admin Bearer token, matching username | Rename one owned passkey |
 | DELETE | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/passkey/{passkey_id}` | Admin Bearer token, matching username | Revoke one owned passkey |
-| POST | `/api/v1/server/{admin_path}/{admin_username}/profile/security/recovery-keys/ack` | Admin Bearer token, matching username | Acknowledge saved keys and activate pending TOTP or passkeys |
+| POST | `/api/v1/server/{admin_path}/{admin_username}/profile/security/recovery-keys/ack` | Admin Bearer token, matching username; body `{ "acknowledgement_id": "…", "acknowledged": true }` | Consume the one-time acknowledgment and activate only its bound credential |
 | GET | `/api/v1/server/{admin_path}/settings` | Admin Bearer token | Read general server settings and pending-restart status |
 | GET | `/api/v1/server/{admin_path}/updates` | Admin Bearer token | Read update policy, running version, staged version, and pending-update state |
 | PATCH | `/api/v1/server/{admin_path}/updates` | Admin Bearer token | Update the channel, automatic installation, defer days, and minimum CLI/agent versions |

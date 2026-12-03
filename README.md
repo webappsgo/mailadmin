@@ -82,6 +82,10 @@ drop-ins, and `secrets.yml`. YAML values support `${VARIABLE}` environment
 expansion. See the
 [configuration reference](https://webappsgo-mailadmin.readthedocs.io/en/latest/configuration/)
 for defaults, merge order, file permissions, and secret handling.
+Server terminal presentation uses `server.output.color` and
+`server.output.emoji`; `MAILADMIN_OUTPUT_COLOR` and
+`MAILADMIN_OUTPUT_EMOJI` override those preferences. ANSI colors and emojis
+are emitted only to a TTY, and `NO_COLOR` disables automatic decoration.
 
 ## API
 
@@ -109,6 +113,10 @@ produces debug binaries for Linux and FreeBSD on amd64 and arm64; `make test`
 runs vet, staticcheck, golangci-lint, vulnerability scanning, shell checks,
 unit tests with coverage, and binary checks. Run `./tests/e2e.sh` for the
 browser suite and `./tests/incus.sh` for systemd and OpenRC service lifecycles.
+The Docker and Incus suites cover operator-token authentication for debug
+routes; Docker and browser E2E also check the authenticated themed
+`/debug/error500` page. See the development guide for the full SSR,
+no-JavaScript, accessibility, and browser viewport coverage.
 `make release` creates production artifacts without tagging or publishing.
 
 | Target | Purpose |
