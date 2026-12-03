@@ -352,3 +352,20 @@ request returns its random status capability only once; only its SHA-256 hash
 is stored. Account data removal is transactional, while request metadata is
 anonymized and retained for 30 days after its terminal state.
 
+
+## Server Admin content management
+
+All routes below require an operator bearer token. Markdown page updates are stored in YAML and take effect on subsequent public page requests. Preview routes return sanitized rendered HTML without saving. Empty custom HTML resets the footer override.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/{api_version}/server/{admin_path}/announcements` | Read announcement settings |
+| PATCH | `/api/{api_version}/server/{admin_path}/announcements` | Replace announcement settings after validation |
+| GET | `/api/{api_version}/server/{admin_path}/footer` | Read custom footer HTML and its sanitized preview |
+| PATCH | `/api/{api_version}/server/{admin_path}/footer` | Save or reset custom footer HTML |
+| GET | `/api/{api_version}/server/{admin_path}/pages` | Read all public content page settings |
+| GET, PATCH | `/api/{api_version}/server/{admin_path}/pages/{page}` | Read or update about, privacy, contact, help, or terms settings |
+| DELETE | `/api/{api_version}/server/{admin_path}/pages/{page}` | Reset an overridable Markdown page to its built-in content |
+| POST | `/api/{api_version}/server/{admin_path}/pages/{page}/preview` | Render sanitized Markdown without saving it |
+| GET, POST | `/api/{api_version}/server/{admin_path}/roles` | List or create regular-user roles |
+| GET, PATCH, DELETE | `/api/{api_version}/server/{admin_path}/roles/{id}` | Read, update, or delete a custom role; delete requires a replacement role ID |

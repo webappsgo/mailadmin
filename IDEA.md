@@ -459,6 +459,15 @@ organization. Server administration pages require a Server Admin session.
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
+| POST | `/server/announcements/dismiss` | Public, CSRF protected | Dismiss an active site announcement and update the browser cookie. |
+| GET, POST | `/server/{admin_path}/announcements` | Server Admin | Manage scheduled, dismissible site announcements. |
+| GET, POST | `/server/{admin_path}/footer` | Server Admin | Edit, preview, and save sanitized custom footer HTML. |
+| GET, POST | `/server/{admin_path}/pages/{page}` | Server Admin | Edit the about, privacy, contact, terms, or help page. |
+| POST | `/server/{admin_path}/pages/{page}/preview` | Server Admin | Preview a page edit without saving it. |
+| POST | `/server/{admin_path}/pages/{page}/delete` | Server Admin | Reset a resettable page to its built-in content. |
+| GET, POST | `/server/{admin_path}/users/roles` | Server Admin | List and create regular-user roles. |
+| GET, POST | `/server/{admin_path}/users/roles/{id}` | Server Admin | View and update a custom regular-user role. |
+| POST | `/server/{admin_path}/users/roles/{id}/delete` | Server Admin | Delete a role after choosing a replacement role. |
 | GET | `/server/{admin_path}/domains` | Server Admin | Review and manage organization-owned custom panel domains. |
 | GET | `/server/{admin_path}/domains/audit` | Server Admin | Review custom-domain ownership and lifecycle events. |
 | GET | `/server/{admin_path}/domains/{domain}` | Server Admin | Review one custom domain, verification, and certificate status. |
@@ -540,6 +549,14 @@ standard API error body defined by AI.md PART 14.
 
 | Method | Path | Auth | Purpose; request and response summary |
 |---|---|---|---|
+| GET, PATCH | `/api/{api_version}/server/{admin_path}/announcements` | operator token | Read or replace scheduled site announcement settings. |
+| GET, PATCH | `/api/{api_version}/server/{admin_path}/footer` | operator token | Read or replace custom footer HTML and return its sanitized preview. |
+| GET | `/api/{api_version}/server/{admin_path}/pages` | operator token | Read the public content page settings. |
+| GET, PATCH | `/api/{api_version}/server/{admin_path}/pages/{page}` | operator token | Read or update about, privacy, contact, help, or terms content/settings. |
+| DELETE | `/api/{api_version}/server/{admin_path}/pages/{page}` | operator token | Reset a supported page override. |
+| POST | `/api/{api_version}/server/{admin_path}/pages/{page}/preview` | operator token | Render an unsaved page preview through the sanitizer. |
+| GET, POST | `/api/{api_version}/server/{admin_path}/roles` | operator token | List or create regular-user roles. |
+| GET, PATCH, DELETE | `/api/{api_version}/server/{admin_path}/roles/{id}` | operator token | Read, update, or delete a custom role; delete includes a replacement role ID. |
 | POST | `/api/{api_version}/server/auth/password/change-required` | restricted bearer token | Change an expired or temporary account password with `{ "new_password" }`; the same token is unrestricted after success. |
 | POST | `/api/{api_version}/users/security/password` | user token | Change the authenticated user's account password with `{ "current_password", "new_password" }`; enforces shared policy and password history. |
 | GET, PATCH | `/api/{api_version}/server/{admin_path}/security/auth` | operator token | Read or update the shared password policy and OIDC, LDAP, or SAML provider-family enablement. |
