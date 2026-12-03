@@ -106,6 +106,8 @@ failover is saved as the new primary.
 release includes the TUI. A build without native GUI support reports
 `gui_unavailable` when `gui` is forced. `--help` and `--version` always return
 immediately, and supplying a command always selects command-line mode.
+Screen-reader users can use command-line output or the TUI (`display.mode: tui`
+in `cli.yml`). GUI mode is never selected automatically.
 
 `--lang` selects a supported locale for the invocation. Otherwise the client
 uses `lang` in `cli.yml`, then `LC_ALL`, then `LANG`, and falls back to English
