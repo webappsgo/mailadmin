@@ -246,7 +246,14 @@ YAML values support environment expansion, for example
 
 The database and cache variables are read only while creating the initial
 configuration. A configured URL takes precedence over its separate settings.
-`CACHE_HOST=unix:///run/valkey/valkey.sock` selects a Unix socket connection.
+`CACHE_HOST=unix:///run/valkey/valkey.sock` is saved as
+`server.cache.host`, so `CACHE_USER`, `CACHE_PASSWORD`, and `CACHE_DB` remain
+separate connection settings; `CACHE_PORT` is ignored for a Unix socket.
+
+Remote database schemas use 64-bit `BIGINT` columns for integer and Unix-second
+values. Timestamp columns use `TIMESTAMPTZ` on PostgreSQL, `DATETIME` on
+MySQL/MariaDB, and `DATETIME2` on SQL Server. SQLite and libSQL keep their
+64-bit `INTEGER` representation.
 
 ## Cluster node pruning
 

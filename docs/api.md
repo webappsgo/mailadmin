@@ -81,7 +81,7 @@ mutations also require a valid CSRF token.
 | POST | `/api/{api_version}/users/security/recovery-keys/ack` | User Bearer token with write scope; body `{ "acknowledgement_id": "…", "acknowledged": true }` | Consume the one-time acknowledgment and activate only its bound credential |
 | POST | `/api/{api_version}/users/security/2fa/disable` | User Bearer token with write scope; body requires `current_password` and exactly one of `totp_code` or `recovery_key` | Disable TOTP after both required factors are verified; a supplied recovery key is consumed |
 | GET | `/api/{api_version}/users/security/recovery` | User Bearer token | Read recovery-key count and low-key warning without returning key values |
-| POST | `/api/{api_version}/users/security/recovery/regenerate` | User Bearer token with write scope | Replace recovery keys after authenticator verification |
+| POST | `/api/{api_version}/users/security/recovery/regenerate` | User Bearer token with write scope | Replace recovery keys after authenticator verification; invalid or disabled TOTP returns `400`, and recovery storage failures return `503` |
 | GET | `/api/{api_version}/users/security/passkeys` | User Bearer token | List only the current user's active passkeys |
 | POST | `/api/{api_version}/users/security/passkeys/registration/start` | User Bearer token with write scope; body `{ "current_password": "…" }` | Start a session-bound passkey registration ceremony |
 | POST | `/api/{api_version}/users/security/passkeys/registration/complete` | User Bearer token with write scope | Complete the one-time ceremony and disclose recovery keys once; the new passkey remains pending until acknowledgment |
@@ -193,7 +193,7 @@ mutations also require a valid CSRF token.
 | DELETE | `/api/{api_version}/server/{admin_path}/backup/{id}` | Admin Bearer token | Delete a backup; a full backup referenced by an incremental cannot be deleted |
 | GET | `/api/{api_version}/server/{admin_path}/backup/{id}/download` | Admin Bearer token | Download an archive as a private, no-store response |
 | POST | `/api/{api_version}/server/{admin_path}/backup/test` | Admin Bearer token | Verify and extract backups into temporary storage without restoring them; optional `backup_file` selects exactly one archive (and its base when incremental), while omission selects the newest full backup by UTC filename date plus available daily and hourly incrementals. One `password` is used for the selected set; failures are reported per archive and the backed-up OpenPGP keypair is checked |
-| POST | `/api/{api_version}/server/{admin_path}/backup/restore` | Admin Bearer token | Start verified restore; requires `backup_file`, `confirm: "RESTORE"`, and `password` when encrypted |
+| POST | `/api/{api_version}/server/{admin_path}/backup/restore` | Admin Bearer token | Start verified restore; requires `backup_file`, `confirm: "RESTORE"`, and, for encrypted archives, both `password` and a separate `scheduled_backup_password` for future backups |
 | GET | `/api/{api_version}/server/{admin_path}/backup/settings` | Admin Bearer token | Read daily schedule, enabled state, hourly backup toggle, and retention settings |
 | PATCH | `/api/{api_version}/server/{admin_path}/backup/settings` | Admin Bearer token | Update one or more backup schedule, enabled, hourly, and retention settings |
 | GET | `/api/{api_version}/mail/users?org_id={id}` | Admin, user, or organization Bearer token | List safe mailbox metadata in the authorized organization |

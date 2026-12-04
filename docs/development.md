@@ -18,6 +18,15 @@ Public OpenAPI operations are exercised without an `Authorization` header. For e
 
 `./tests/incus.sh` exercises service installation, restart, stop/start, reboot persistence, disable, reinstall, and uninstall under Debian/systemd and Alpine/OpenRC. It also runs the operator-token authentication matrix for missing, wrong, valid, and query-string credentials against the debug operator route. Pass `systemd` or `openrc` to the script to select one mode. It runs the Docker binary suite first, and requires Docker, Incus, and access to the configured Incus images. The script deletes only the uniquely named Incus containers and its own run directory; the shared debug binaries stay under `go/bin`.
 
+The database Year 2038 round-trip test always exercises SQLite and local
+libSQL. To also exercise remote drivers, provide `MAILADMIN_TEST_LIBSQL_DSN`
+(and its separate `MAILADMIN_TEST_LIBSQL_TOKEN` when authentication is
+required), `MAILADMIN_TEST_PGX_DSN`, `MAILADMIN_TEST_MYSQL_DSN`, and
+`MAILADMIN_TEST_SQLSERVER_DSN`. Set `MAILADMIN_REQUIRE_REMOTE_DB_MATRIX=1` to
+fail when any remote DSN is missing. The test writes and reads 2040 and 9999
+epoch and timestamp values using the same schema migration path as the
+application.
+
 The Docker suite starts the test server with diagnostics enabled and checks `/debug/config` with no token, a wrong token, the real token, and a token supplied in the query string; it also verifies the authenticated `/debug/error500` response. The Incus suite applies a private debug-mode config drop-in to each disposable system container and repeats the same operator-token checks against the service runtime. Test code reads the token from `secrets.yml` inside the test environment and does not print it.
 
 ## Contribution expectations
