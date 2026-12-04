@@ -496,6 +496,8 @@ organization. Server administration pages require a Server Admin session.
 | GET | `/users` | auth | User dashboard. |
 | GET | `/users/notifications` | auth | View notifications. |
 | GET | `/users/settings` | auth | Manage account settings. |
+| GET | `/users/settings/privacy` | auth | Manage profile visibility and privacy preferences. |
+| GET | `/users/settings/appearance` | auth | Manage theme, display, date, and time preferences. |
 | GET | `/users/settings/email` | auth | Manage account email and verification. |
 | GET | `/users/settings/notifications` | auth | Manage notification preferences. |
 | GET | `/users/consents` | auth | Review consent history and current privacy preferences. |
@@ -564,6 +566,11 @@ standard API error body defined by AI.md PART 14.
 | GET, PATCH, DELETE | `/api/{api_version}/server/{admin_path}/roles/{id}` | operator token | Read, update, or delete a custom role; delete includes a replacement role ID. |
 | POST | `/api/{api_version}/server/auth/password/change-required` | restricted bearer token | Change an expired or temporary account password with `{ "new_password" }`; the same token is unrestricted after success. |
 | POST | `/api/{api_version}/users/security/password` | user token | Change the authenticated user's account password with `{ "current_password", "new_password" }`; enforces shared policy and password history. |
+| GET | `/api/{api_version}/users/notifications` | user token | List the caller's notification history, newest first; optional `unread=true` filter. |
+| POST | `/api/{api_version}/users/notifications/{notification_id}/read` | user token | Mark one caller-owned notification as read. |
+| POST | `/api/{api_version}/users/notifications/read-all` | user token | Mark all caller-owned notifications as read. |
+| DELETE | `/api/{api_version}/users/notifications` | user token | Clear the caller's notification center; security audit events remain. |
+| GET, PATCH | `/api/{api_version}/users/notifications/preferences` | user token | Read or partially update the caller's per-event WebUI and email preferences; required security events remain enabled. |
 | GET, PATCH | `/api/{api_version}/server/{admin_path}/security/auth` | operator token | Read or update the shared password policy and OIDC, LDAP, or SAML provider-family enablement. |
 | GET, POST | `/api/{api_version}/server/{admin_path}/security/auth/oidc/providers` | operator token | List or configure named OIDC providers; secret values are write-only. |
 | GET, PATCH, DELETE | `/api/{api_version}/server/{admin_path}/security/auth/oidc/providers/{provider}` | operator token | Read, update, or remove one OIDC provider. |
