@@ -61,12 +61,12 @@ explicit exception in the connection-string rules: it is reported as a
 database connection failure and is not replaced with another backend.
 
 Server console output preferences are `server.output.color` and
-`server.output.emoji`. `MAILADMIN_OUTPUT_COLOR` and
-`MAILADMIN_OUTPUT_EMOJI` override their config values; `auto` leaves the
-terminal defaults in effect. Color and emoji output require a TTY, `TERM=dumb`
-blocks configured decoration, and `NO_COLOR` disables automatic decoration.
-The CLI `--color=yes` flag can force ANSI color on a TTY but does not enable
-emoji output.
+`server.output.emoji`. Color accepts `auto` or any truthy/falsey boolean value;
+help uses the canonical values `auto`, `on`, and `off`. `MAILADMIN_OUTPUT_COLOR`
+and `MAILADMIN_OUTPUT_EMOJI` override their config values. Color and emoji
+output require a TTY. A non-empty `NO_COLOR` disables both with no override;
+`TERM=dumb` blocks configured decoration, and only CLI `--color=on` can restore
+ANSI color on a TTY.
 
 | Area file | Configuration sections |
 |---|---|

@@ -47,12 +47,14 @@ mail-cli logout
 Create and update read JSON request bodies from the named file. `--output`
 accepts `json`, `table`, or `plain`; `table` prints object collections as
 columns and `plain` prints object fields as key/value lines. `--color` accepts
-`auto`, `yes`, or `no`.
+`auto` or any truthy/falsey boolean value. Help and completions use the
+canonical values `auto`, `on`, and `off`.
 Table headers and TUI accents use the shared terminal palette when color is
 enabled. `output.color` in `cli.yml` and `MAILADMIN_OUTPUT_COLOR` accept
-`auto`, `yes`, or `no`, with the environment value taking precedence over
-config. ANSI colors require a TTY; `NO_COLOR` disables automatic color, and
-`--color=yes` is the only override for `NO_COLOR` or `TERM=dumb` on a TTY.
+`auto` or any truthy/falsey boolean value, with the environment value taking
+precedence over config. ANSI colors require a TTY; a non-empty `NO_COLOR`
+disables color with no override. On a TTY with `TERM=dumb`, only `--color=on`
+can enable ANSI color.
 Use `--user @NAME` for a user path and `--user +NAME` for an organization
 path. The server still enforces authorization and tenant ownership.
 
