@@ -47,6 +47,8 @@ signing certificates are encrypted at rest and rotate before expiry.
 
 Organization invitations use `server.orgs.invite_expiration` in `yaml.d/accounts.yml`. The default is `7d`; configured values are `1d`, `7d`, `14d`, and `30d`. Invitation email delivery requires working SMTP and a configured `server.fqdn`.
 
+Organization API tokens always expire. `server.orgs.tokens.expiration_days` defaults to `90`; `server.orgs.tokens.max_expiry_days` defaults to `365` and accepts `1`–`3650`. The configured default cannot exceed the maximum. Custom and preset token lifetimes beyond the maximum are rejected with `422`.
+
 Organization creation uses `server.orgs.creation.mode` in `yaml.d/accounts.yml`. The default `open` mode allows authenticated regular users to create organizations. `admin_only` allows Server Admins to assign an active regular user as the initial owner; `disabled` prevents creation. In `invite` mode, Server Admins issue one-time creation codes from the organization administration page; each code is stored as a SHA-256 hash, can be revoked before use, and is consumed atomically when a user creates an organization.
 
 ## Common server settings
