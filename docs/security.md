@@ -10,6 +10,15 @@ Protected routes fail closed if authentication is not configured. Mailbox, organ
 
 Rate limiting is always enabled. Read, write, health, and global-burst requests are counted per source IP or valid Bearer credential hash. Token and restore operations use the strict policy, keyed per owner for authenticated requests and per IP otherwise. Login requests are limited per IP and account identifier, and failed password attempts or invalid Bearer credentials lock the source IP for the configured authentication-failure window. The lockout applies to subsequent requests from that IP until the sliding-window count falls below the limit. Limited requests return HTTP 429 with a `Retry-After` value. Counters use the server database and switch to process-local counters with one warning if that counter store is unavailable; the fallback resets when the process restarts. Authentication failures do not reveal whether an account exists.
 
+## Network location and blocklists
+
+Country restrictions apply only when a public address has a successful country
+lookup. An address with no country record follows the configured unknown-country
+policy. If the GeoIP database cannot be loaded or queried, the request fails
+open for GeoIP, emits a throttled `geoip_unavailable` warning, and remains
+subject to every other security check. Blocklist source IDs are immutable and
+are used in configuration, API paths, health checks, and stored filenames.
+
 ## Password lifecycle
 
 The shared policy at `server.security.password` applies to Server Admin and regular-user passwords. Password changes validate composition, reject the current or retained historical passwords, and record the previous Argon2id hash when history is enabled. Passwords issued by an invite or reset are marked temporary. When a password is temporary or past `max_age_days`, login creates a restricted session that can only log out or complete the required password change. Successful direct changes revoke the account's other browser sessions while preserving the session that made the change. Compliance modes enforce their documented minimums. Server Admins manage the policy at `/server/{admin_path}/security/auth`; lockout, IP-blocking, and closed-report retention controls are managed at `/server/{admin_path}/security/settings`.

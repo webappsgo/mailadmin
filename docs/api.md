@@ -30,6 +30,23 @@ The committed OpenAPI and GraphQL schema snapshots are generated from the regist
 
 ## Implemented endpoints
 
+### Blocklist administration
+
+Blocklist source identifiers are immutable `id` values. Create requests require
+`id`, `type`, and an HTTPS `url`; update and delete operations use the same ID
+in the path. A PATCH body containing `id` is rejected with `422`.
+
+| Method | Path | Behavior |
+|---|---|---|
+| GET | `/api/{api_version}/server/{admin_path}/network/blocklists` | Read blocklist settings, source IDs, and statistics. |
+| POST | `/api/{api_version}/server/{admin_path}/network/blocklists/sources` | Add a source using `id`, `type`, `url`, optional `format`, and optional `enabled`. |
+| PATCH | `/api/{api_version}/server/{admin_path}/network/blocklists/sources/{id}` | Update source settings; the ID cannot change. |
+| DELETE | `/api/{api_version}/server/{admin_path}/network/blocklists/sources/{id}` | Remove a custom source. |
+| POST | `/api/{api_version}/server/{admin_path}/network/blocklists/update/{id}` | Update one source by ID. |
+
+All these endpoints require Server Admin authentication. Cookie-authenticated
+mutations also require a valid CSRF token.
+
 | Method | Path | Authentication | Response |
 |---|---|---|---|
 | GET | `/api/{api_version}` | Public | The same standard-envelope API discovery document as `/api/autodiscover`; `/api/{api_version}/` permanently redirects here |
@@ -51,6 +68,8 @@ The committed OpenAPI and GraphQL schema snapshots are generated from the regist
 | GET | `/api/{api_version}/users/security/sessions` | User Bearer token | List only the current user's active sessions |
 | DELETE | `/api/{api_version}/users/security/sessions/{session_id}` | User Bearer token with write scope | Revoke one of the current user's sessions |
 | POST | `/api/{api_version}/users/security/password` | User Bearer token | Change the account password with current-password verification and the configured password policy/history; revoke active browser sessions |
+| GET | `/api/{api_version}/users/settings` | User Bearer token | Read the current user's profile, timezone, date format, and time format. |
+| PATCH | `/api/{api_version}/users/settings` | User Bearer token with write scope | Update the current user's profile and display preferences. Date and time formats accept `auto` or the documented explicit choices. |
 | POST | `/api/{api_version}/server/auth/password/change-required` | Restricted Bearer token | Complete an expired or temporary password change; success clears the token restriction in place |
 | GET | `/api/{api_version}/users/tokens` | User Bearer token | List the authenticated user's API tokens with name, scope, expiry, creation time, last use, and redacted prefix |
 | POST | `/api/{api_version}/users/tokens` | User Bearer token with write scope | Create a token using `name`, `scope` (`global`, `read-write`, or `read`), and `expiration` (`never`, `7d`, `1m`, `6m`, `1y`, or `custom:YYYY-MM-DD`); returns the raw token once |
@@ -153,6 +172,7 @@ The committed OpenAPI and GraphQL schema snapshots are generated from the regist
 | GET, POST | `/api/{api_version}/server/{admin_path}/security/auth/saml/providers` | Admin Bearer token | List safe SAML configuration or save one provider from JSON |
 | GET, PATCH, DELETE | `/api/{api_version}/server/{admin_path}/security/auth/saml/providers/{provider}` | Admin Bearer token | Read safe configuration, replace, or delete one SAML provider |
 | POST | `/api/{api_version}/server/{admin_path}/security/auth/saml/providers/{provider}/test` | Admin Bearer token | Fetch and validate IdP metadata XML |
+| POST | `/api/{api_version}/server/{admin_path}/security/auth/saml/providers/{provider}/certificate` | Admin Bearer token | Generate a self-signed SP certificate with `{"mode":"generate"}`, or upload multipart `certificate` and `private_key` fields with `mode=upload`; private key material is encrypted at rest and never returned |
 | GET | `/api/{api_version}/server/{admin_path}/stats` | Admin Bearer token | Read aggregate request totals, rolling 24-hour requests, and active connections |
 | GET | `/api/{api_version}/server/{admin_path}/pages/help` | Admin Bearer token | Read the editable public help Markdown |
 | PATCH | `/api/{api_version}/server/{admin_path}/pages/help` | Admin Bearer token | Update the public help Markdown |
