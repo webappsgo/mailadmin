@@ -192,7 +192,7 @@ mutations also require a valid CSRF token.
 | GET | `/api/{api_version}/server/{admin_path}/backup/{id}` | Admin Bearer token | Read metadata for one backup |
 | DELETE | `/api/{api_version}/server/{admin_path}/backup/{id}` | Admin Bearer token | Delete a backup; a full backup referenced by an incremental cannot be deleted |
 | GET | `/api/{api_version}/server/{admin_path}/backup/{id}/download` | Admin Bearer token | Download an archive as a private, no-store response |
-| POST | `/api/{api_version}/server/{admin_path}/backup/test` | Admin Bearer token | Verify and extract an archive into temporary storage without restoring it; accepts `backup_file` and `password` when encrypted, and checks the backed-up OpenPGP keypair |
+| POST | `/api/{api_version}/server/{admin_path}/backup/test` | Admin Bearer token | Verify and extract backups into temporary storage without restoring them; optional `backup_file` selects exactly one archive (and its base when incremental), while omission selects the newest full backup by UTC filename date plus available daily and hourly incrementals. One `password` is used for the selected set; failures are reported per archive and the backed-up OpenPGP keypair is checked |
 | POST | `/api/{api_version}/server/{admin_path}/backup/restore` | Admin Bearer token | Start verified restore; requires `backup_file`, `confirm: "RESTORE"`, and `password` when encrypted |
 | GET | `/api/{api_version}/server/{admin_path}/backup/settings` | Admin Bearer token | Read daily schedule, enabled state, hourly backup toggle, and retention settings |
 | PATCH | `/api/{api_version}/server/{admin_path}/backup/settings` | Admin Bearer token | Update one or more backup schedule, enabled, hourly, and retention settings |
@@ -399,7 +399,7 @@ anonymized and retained for 30 days after its terminal state.
 
 ## Server Admin content management
 
-All routes below require an operator bearer token. Markdown page updates are stored in YAML and take effect on subsequent public page requests. Preview routes return sanitized rendered HTML without saving. Empty custom HTML resets the footer override.
+All routes below require an operator bearer token. Markdown page updates are stored in YAML and take effect on subsequent public page requests. Preview routes return sanitized rendered HTML without saving. Custom footer HTML adds a sanitized block above the built-in application footer; empty or whitespace-only content omits the custom block and leaves the built-in footer.
 
 | Method | Path | Purpose |
 |---|---|---|

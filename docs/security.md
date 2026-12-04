@@ -8,7 +8,14 @@ Protected routes fail closed if authentication is not configured. Mailbox, organ
 
 ## Login throttling
 
-Rate limiting is always enabled. Read, write, health, and global-burst requests are counted per source IP or valid Bearer credential hash. Token and restore operations use the strict policy, keyed per owner for authenticated requests and per IP otherwise. Login requests are limited per IP and account identifier, and failed password attempts or invalid Bearer credentials lock the source IP for the configured authentication-failure window. The lockout applies to subsequent requests from that IP until the sliding-window count falls below the limit. Limited requests return HTTP 429 with a `Retry-After` value. Counters use the server database and switch to process-local counters with one warning if that counter store is unavailable; the fallback resets when the process restarts. Authentication failures do not reveal whether an account exists.
+Rate limiting is always enabled. Read, write, health, and global-burst requests are counted per source IP or valid Bearer credential hash. Token and restore operations use the strict policy, keyed per owner for authenticated requests and per IP otherwise. Login requests are limited per IP and account identifier, and failed password attempts or invalid Bearer credentials lock the source IP for the configured authentication-failure window. The lockout applies to subsequent requests from that IP until the sliding-window count falls below the limit. Limited requests return HTTP 429 with a `Retry-After` value. Persistent rate-limit keys retain the resolved client IP address; the server does not hash, truncate, or anonymize source IPs in its own records. Counters use the server database and switch to process-local counters with one warning if that counter store is unavailable; the fallback resets when the process restarts. Authentication failures do not reveal whether an account exists.
+
+Access logs, security and audit events, rate-limit state, and abuse-blocking
+records retain the resolved IPv4 or IPv6 address so operators can investigate
+and block the source. Protect this personal data through access controls and
+retention settings. When analytics is enabled and consented, the server sends
+the derived country to the provider, never the IP address itself. Consent
+audit events also record the resolved client IP.
 
 ## Network location and blocklists
 

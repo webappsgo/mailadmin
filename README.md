@@ -70,7 +70,9 @@ The server provides Server Admin, regular-user, and Organization workflows.
 It manages Postfix, Dovecot, spam filtering, virus scanning, mail domains,
 DKIM, mailboxes, aliases, forwarding, queues, logs, delivery statistics,
 security, TLS, backups, notifications, and cluster operations. The panel is
-server-rendered and supports no-JavaScript form workflows.
+server-rendered and supports no-JavaScript form workflows. The public
+homepage links to sign-in, the about page, and service health; product
+features and benefits are described on the about page.
 
 ## Configuration
 

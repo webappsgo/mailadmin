@@ -24,6 +24,11 @@ Keep the configuration and database directories persistent and accessible only t
 
 Native Linux installs, including Incus/LXC system containers running systemd or OpenRC, use the host paths under `/etc`, `/var/lib`, `/var/log`, and `/var/run`. OCI application containers such as Docker use the configured container paths and do not create a server PID file. OpenRC keeps its supervisor PID at `/var/run/webappsgo-mail.pid`, separate from the server PID at `/var/run/webappsgo/mail/mail.pid` on native installs.
 
+For manual updates, `--update check` and `--update branch` run as the service
+account when started as root. `--update yes` and the binary-install step of
+`--maintenance update` remain root-owned so they can replace the installed
+executable; that step writes only the executable and its temporary sibling.
+
 ## First start
 
 The application starts with generated defaults. It displays the one-time setup token only when standard output is an interactive operator terminal. For a Docker Compose deployment, rotate and display the pending token from an interactive root terminal with `docker exec -it mailadmin-app /usr/local/bin/mailadmin --maintenance setup-token`. For a native install, use the installed binary with `--maintenance setup-token`. Use the setup URL shown by the server to create the initial Server Admin. The token is single-use and cannot be recovered after setup completes.
