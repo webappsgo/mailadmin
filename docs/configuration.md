@@ -222,7 +222,6 @@ These values are never saved to configuration and override file values.
 | `CONFIG_DIR`, `DATA_DIR`, `LOG_DIR` | Application directories; matching CLI flags take precedence |
 | `DATABASE_DIR`, `BACKUP_DIR`, `CACHE_DIR` | Database, backup, and cache directories |
 | `NO_COLOR`, `TERM` | Terminal presentation behavior |
-| `MAILADMIN_CUSTOM_DOMAINS_MAX_PER_USER`, `MAILADMIN_CUSTOM_DOMAINS_MAX_PER_ORG` | Custom-domain enrollment limits |
 
 ### Init-only variables
 
