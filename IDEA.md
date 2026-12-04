@@ -19,6 +19,12 @@ license: MIT
 
 ### Product scope & non-goals
 
+### Homepage content
+
+The homepage provides one “Get started” section with links to sign-in,
+the about page, and public service health. It does not list product features
+or benefits; those are described on the about page.
+
 mailadmin is a web administration panel that configures and controls an
 existing mail stack (Postfix, Dovecot, SpamAssassin/Rspamd, ClamAV, and
 related components) on the host it runs on. In scope: service
