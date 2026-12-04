@@ -19,11 +19,19 @@ license: MIT
 
 ### Product scope & non-goals
 
-### Homepage content
+### Homepage
 
-The homepage provides one “Get started” section with links to sign-in,
-the about page, and public service health. It does not list product features
-or benefits; those are described on the about page.
+- Title: Mail infrastructure, managed clearly
+- Description: A web administration panel for managing mail services, domains, and mail users.
+- Actions: none
+- Sections, in order:
+  - `explore` — Get started; description: Choose where you want to go.
+    - `sign-in` — Sign in; Open the mail administration panel; `/server/auth/login`
+    - `about` — About mailadmin; Learn about the mail infrastructure panel; `/server/about`
+    - `health` — Service health; View public service and feature status; `/server/healthz`
+
+The homepage does not list product features or benefits; those are described
+on the about page.
 
 mailadmin is a web administration panel that configures and controls an
 existing mail stack (Postfix, Dovecot, SpamAssassin/Rspamd, ClamAV, and
