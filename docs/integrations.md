@@ -10,7 +10,7 @@ mailadmin administers mail software installed on its host, including Postfix, Do
 - Query-only GraphQL endpoint: `/api/{api_version}/server/graphql` (GET and POST); `/api/graphql` is its direct alias.
 - Public discovery and PWA files: `/robots.txt`, `/sitemap.xml`, `/manifest.json`, and `/sw.js`.
 
-GraphQL exposes `serverAbout` and `serverVersion`, plus generated query fields for listed, versioned REST `GET` routes. Those fields return JSON scalar data through the same route handlers, including their Bearer and tenant-ownership checks. It has no mutation root; write operations stay on REST.
+GraphQL exposes `serverAbout` and `serverVersion`, plus generated typed query fields for eligible, versioned REST `GET` routes. Object and list results follow the OpenAPI response schemas; dynamic-key maps become ordered `{ key, value }` lists. Fields use the same route handlers, including their Bearer and tenant-ownership checks. The schema contains no JSON scalar and has no mutation root; write operations stay on REST.
 
 OIDC and SAML provider metadata is configured by Server Admins. Enabled SAML providers publish SP metadata at `/server/auth/saml/{provider}/metadata`. OIDC and SAML API clients can use the browser bridges. SAML browser logout uses `/server/auth/saml/{provider}/slo` and returns through `/server/auth/saml/{provider}/slo/callback`; the API route `/api/{api_version}/server/auth/saml/{provider}/slo` returns a redirect URL for the system browser. Signed IdP logout requests terminate matching sessions at the callback. External webhook delivery is not available.
 

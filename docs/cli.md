@@ -56,8 +56,14 @@ config. ANSI colors require a TTY; `NO_COLOR` disables automatic color, and
 Use `--user @NAME` for a user path and `--user +NAME` for an organization
 path. The server still enforces authorization and tenant ownership.
 
-`--version` prints the binary name, version, seven-character commit, build
-date, Go version, and OS/architecture as plain text without ANSI color.
+`--version` prints exactly four plain-text lines without ANSI color:
+
+```text
+mail-cli {project_version} ({short_commit})
+Built: {build_date}
+Go: {go_version}
+OS/Arch: {goos}/{goarch}
+```
 
 The `--admin` command surface provides server operations that require
 administrative credentials:
@@ -106,8 +112,10 @@ failover is saved as the new primary.
 release includes the TUI. A build without native GUI support reports
 `gui_unavailable` when `gui` is forced. `--help` and `--version` always return
 immediately, and supplying a command always selects command-line mode.
-Screen-reader users can use command-line output or the TUI (`display.mode: tui`
-in `cli.yml`). GUI mode is never selected automatically.
+Screen-reader users should use the CLI commands and their line-oriented output
+in reading order. The full-screen TUI redraws the screen and is not the
+screen-reader path; there is no separate accessible TUI mode or setting. GUI
+mode is never selected automatically.
 
 `--lang` selects a supported locale for the invocation. Otherwise the client
 uses `lang` in `cli.yml`, then `LC_ALL`, then `LANG`, and falls back to English

@@ -4,6 +4,13 @@ The server merges `server.yml`, `yaml.d/*.yml` and `yaml.d/*.yaml` in byte-wise 
 
 The loader accepts legacy settings in `server.yml` while area-file migration is supported. Prefer the owner file listed in the table below for new configuration. `server.yml` keeps node-specific listener, identity, database, cache, TLS, proxy, and cluster settings. `secrets.yml` keeps credentials and secret keys.
 
+Invalid configuration values use their setting defaults and produce a
+warning that identifies the source file, key, and line when available. A file
+that cannot be parsed uses its last known good copy, or built-in defaults if
+there is no prior valid copy. A rejected database connection URL is an
+explicit exception in the connection-string rules: it is reported as a
+database connection failure and is not replaced with another backend.
+
 Server console output preferences are `server.output.color` and
 `server.output.emoji`. `MAILADMIN_OUTPUT_COLOR` and
 `MAILADMIN_OUTPUT_EMOJI` override their config values; `auto` leaves the
@@ -65,7 +72,17 @@ Scheduler task overrides live under `server.scheduler.tasks.<task_id>`. Each tas
 
 The current server configuration model is defined in `src/config/config.go`. Database settings include driver, host, port, database name, username, password, URL/token, and connection-pool limits. Session settings separately define admin and user cookie names, maximum age, idle timeout, extension behavior, secure-cookie mode, HTTP-only, and SameSite policy.
 
-Update policy is configured under `server.update` and can also be changed at `/server/{admin_path}/updates`. `branch` accepts `stable`, `beta`, or `devel` (default `stable`); `auto_install` defaults to `false`; and `defer_days` defaults to `0` with a range of 0–365. Deferral applies only to scheduled stable and beta checks. `cli_min_version` and `agent_min_version` are optional values published through `/api/autodiscover`; they must match the active channel's version format. Automatic installation applies only to eligible scheduled updates and requires the server to have started with the necessary privileges.
+libSQL/Turso is a remote-only database for a single server instance; it does not support an embedded database or cluster sharing. Configure `server.database.driver: libsql` (or `turso`) with a `libsql://`, `https://`, or restricted `http://` URL and set `server.database.token` in `secrets.yml`. A legacy URL query token (`authToken`, `auth_token`, or `jwt`) moves to that secret setting during config loading and is removed from the saved URL. Plain HTTP is accepted only for loopback or private-network hosts, and DNS names must resolve exclusively to private addresses. HTTPS certificates use the system trust store; `server.database.ssl_ca` does not configure libSQL TLS. SQLite cache, when enabled, is a separate local cache and does not replace the remote source of truth.
+
+| Driver | Storage | Cluster sharing |
+|--------|---------|-----------------|
+| SQLite | Local `server.db` and `users.db` files | No |
+| libSQL/Turso | Remote server | No; single instance only |
+| PostgreSQL | Remote server | Yes |
+| MySQL/MariaDB | Remote server | Yes |
+| SQL Server | Remote server | Yes |
+
+Update policy is configured under `server.update` and can also be changed at `/server/{admin_path}/updates`. `branch` accepts `stable`, `beta`, or `devel` (default `stable`); `auto_install` defaults to `false`; and `defer_days` defaults to `0` with a range of 0–365. Deferral applies only to scheduled stable and beta checks. `cli_min_version` and `agent_min_version` are optional values and must match the active channel's version format. `/api/autodiscover` always publishes `cli_min_version`; it publishes `agent_min_version` and `agent_versions` only when IDEA.md activates the PART 33 Agent feature. This project does not activate that feature, so those Agent discovery fields are omitted. Automatic installation applies only to eligible scheduled updates and requires the server to have started with the necessary privileges.
 
 Monitoring settings live in `yaml.d/metrics.yml`. Metrics are enabled by default, including the `/metrics` root aliases. Prometheus, Grafana, and Loki each use a separate bearer token generated into `secrets.yml`; send it only in the `Authorization: Bearer …` header. The Server Admin metrics page at `/server/{admin_path}/metrics` displays the Prometheus and Grafana tokens as `xxxxx`; submitting a blank token rotates it. Set `server.metrics.auth.allow_unauthenticated: true` only on a firewalled internal network. System and Go runtime metrics are included by default; request duration and size histograms use the configurable `duration_buckets` and `size_buckets` lists.
 

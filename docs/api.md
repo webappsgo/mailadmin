@@ -33,95 +33,99 @@ The committed OpenAPI and GraphQL schema snapshots are generated from the regist
 | Method | Path | Authentication | Response |
 |---|---|---|---|
 | GET | `/api/{api_version}` | Public | The same standard-envelope API discovery document as `/api/autodiscover`; `/api/{api_version}/` permanently redirects here |
-| GET | `/api/autodiscover` | Public | API version, application name and version, public origins, exposed Tor/I2P addresses, and CLI/agent release versions; never includes settings or configuration schema |
-| GET | `/api/v1/server/healthz` | Public | Public-safe status, build/runtime details, enabled features, component checks, aggregate request statistics, and the last discovered public IPv4/IPv6 addresses |
+| GET | `/api/autodiscover` | Public | API version, application name and version, public origins, exposed Tor/I2P addresses, CLI release versions, and the minimum CLI version; Agent release and minimum-version fields are included only when IDEA.md activates PART 33 Agent, and are omitted for this project |
+| GET | `/api/{api_version}/server/healthz` | Public | Public-safe status, build/runtime details, enabled features, component checks, aggregate request statistics, and the last discovered public IPv4/IPv6 addresses |
 | GET | `/api/{api_version}/server/metrics[/{service}]` | Matching Prometheus, Grafana, or Loki bearer token | Prometheus exposition at the base path; Grafana dashboard JSON at `/grafana`; sanitized Loki delivery status at `/loki` |
 | GET | `/api/metrics[/{service}]` | Matching per-service bearer token | Unversioned alias for the active API version; same handlers as the versioned metrics paths |
 | GET | `/metrics[/{service}]` | Matching per-service bearer token | Root aliases for monitoring scrapers; mounted when `server.metrics.root.enabled` is true |
-| GET | `/api/v1/server/help` | Public | Help Markdown source, format, and public help page index |
-| GET | `/api/v1/server/about` | Public | Application description and features |
-| GET | `/api/v1/server/auth/check` | Bearer token | Token kind (`operator`, `owner`, or `user`); does not return or persist the token |
-| POST | `/api/v1/server/auth/login` | Public | Return a 24-hour `adm_` or `usr_` Bearer token, or a 5-minute MFA partial token; does not set a cookie |
+| GET | `/api/{api_version}/server/help` | Public | Help Markdown source, format, and public help page index |
+| GET | `/api/{api_version}/server/about` | Public | Application description and features |
+| GET | `/api/{api_version}/server/auth/check` | Bearer token | Token kind (`operator`, `owner`, or `user`); does not return or persist the token |
+| POST | `/api/{api_version}/server/auth/login` | Public | Return a 24-hour `adm_` or `usr_` Bearer token, or a 5-minute MFA partial token; does not set a cookie |
 | GET | `/api/{api_version}/server/auth/saml` | Public, when SAML is enabled | List enabled SAML providers |
 | GET | `/api/{api_version}/server/auth/saml/{provider}/metadata` | Public, when the provider is enabled | Return SP metadata XML for IdP configuration |
-| POST | `/api/v1/server/auth/2fa` | Public partial token | Consume the partial token and authenticator code; return a full Bearer token |
-| POST | `/api/v1/server/auth/recovery/use` | Public partial token | Consume a recovery key and partial token; return a Bearer token and remaining key count |
+| POST | `/api/{api_version}/server/auth/2fa` | Public partial token | Consume the partial token and authenticator code; return a full Bearer token |
+| POST | `/api/{api_version}/server/auth/recovery/use` | Public partial token | Consume a recovery key and partial token; return a Bearer token and remaining key count |
 | POST | `/api/{api_version}/server/auth/passkey/challenge` | Public; account identifier or partial token | Begin primary passkey sign-in or passkey MFA and return WebAuthn request options with a one-time ceremony ID |
 | POST | `/api/{api_version}/server/auth/passkey/verify` | Public; ceremony ID | Verify an assertion; issue a 24-hour Bearer token or complete the partial-token MFA flow |
-| GET | `/api/v1/users/security/sessions` | User Bearer token | List only the current user's active sessions |
-| DELETE | `/api/v1/users/security/sessions/{session_id}` | User Bearer token with write scope | Revoke one of the current user's sessions |
-| POST | `/api/v1/users/security/password` | User Bearer token | Change the account password with current-password verification and the configured password policy/history; revoke active browser sessions |
-| POST | `/api/v1/server/auth/password/change-required` | Restricted Bearer token | Complete an expired or temporary password change; success clears the token restriction in place |
+| GET | `/api/{api_version}/users/security/sessions` | User Bearer token | List only the current user's active sessions |
+| DELETE | `/api/{api_version}/users/security/sessions/{session_id}` | User Bearer token with write scope | Revoke one of the current user's sessions |
+| POST | `/api/{api_version}/users/security/password` | User Bearer token | Change the account password with current-password verification and the configured password policy/history; revoke active browser sessions |
+| POST | `/api/{api_version}/server/auth/password/change-required` | Restricted Bearer token | Complete an expired or temporary password change; success clears the token restriction in place |
 | GET | `/api/{api_version}/users/tokens` | User Bearer token | List the authenticated user's API tokens with name, scope, expiry, creation time, last use, and redacted prefix |
 | POST | `/api/{api_version}/users/tokens` | User Bearer token with write scope | Create a token using `name`, `scope` (`global`, `read-write`, or `read`), and `expiration` (`never`, `7d`, `1m`, `6m`, `1y`, or `custom:YYYY-MM-DD`); returns the raw token once |
 | GET | `/api/{api_version}/users/tokens/{token_id}` | User Bearer token | Read details for one token owned by the authenticated user |
 | DELETE | `/api/{api_version}/users/tokens/{token_id}` | User Bearer token with write scope | Revoke one token owned by the authenticated user |
-| GET | `/api/v1/users/security/2fa` | User Bearer token | Read authenticator and pending-enrollment status |
-| POST | `/api/v1/users/security/2fa/start` | User Bearer token with write scope; body `{ "password": "…" }` | Start TOTP enrollment and return the secret, QR payload and base64 PNG QR code |
-| POST | `/api/v1/users/security/2fa/verify` | User Bearer token with write scope; body `{ "code": "123456" }` | Verify TOTP and disclose recovery keys once with an `acknowledgement_id`; enrollment remains pending |
-| POST | `/api/v1/users/security/recovery-keys/ack` | User Bearer token with write scope; body `{ "acknowledgement_id": "…", "acknowledged": true }` | Consume the one-time acknowledgment and activate only its bound credential |
-| POST | `/api/v1/users/security/2fa/disable` | User Bearer token with write scope | Disable TOTP after factor verification |
-| GET | `/api/v1/users/security/recovery` | User Bearer token | Read recovery-key count and low-key warning without returning key values |
-| POST | `/api/v1/users/security/recovery/regenerate` | User Bearer token with write scope | Replace recovery keys after authenticator verification |
+| GET | `/api/{api_version}/users/security/2fa` | User Bearer token | Read authenticator and pending-enrollment status |
+| POST | `/api/{api_version}/users/security/2fa/start` | User Bearer token with write scope; body `{ "current_password": "…" }` | Start TOTP enrollment and return the secret, QR payload and base64 PNG QR code |
+| POST | `/api/{api_version}/users/security/2fa/verify` | User Bearer token with write scope; body `{ "code": "123456" }` | Verify TOTP and disclose recovery keys once with an `acknowledgement_id`; enrollment remains pending |
+| POST | `/api/{api_version}/users/security/recovery-keys/ack` | User Bearer token with write scope; body `{ "acknowledgement_id": "…", "acknowledged": true }` | Consume the one-time acknowledgment and activate only its bound credential |
+| POST | `/api/{api_version}/users/security/2fa/disable` | User Bearer token with write scope; body requires `current_password` and exactly one of `totp_code` or `recovery_key` | Disable TOTP after both required factors are verified; a supplied recovery key is consumed |
+| GET | `/api/{api_version}/users/security/recovery` | User Bearer token | Read recovery-key count and low-key warning without returning key values |
+| POST | `/api/{api_version}/users/security/recovery/regenerate` | User Bearer token with write scope | Replace recovery keys after authenticator verification |
 | GET | `/api/{api_version}/users/security/passkeys` | User Bearer token | List only the current user's active passkeys |
-| POST | `/api/{api_version}/users/security/passkeys` | User Bearer token with write scope | Start registration with `password`; complete it with `ceremony_id`, `name`, and `credential`. The first passkey returns one-time recovery keys and remains pending until acknowledgment. |
+| POST | `/api/{api_version}/users/security/passkeys/registration/start` | User Bearer token with write scope; body `{ "current_password": "…" }` | Start a session-bound passkey registration ceremony |
+| POST | `/api/{api_version}/users/security/passkeys/registration/complete` | User Bearer token with write scope | Complete the one-time ceremony and disclose recovery keys once; the new passkey remains pending until acknowledgment |
 | PATCH | `/api/{api_version}/users/security/passkeys/{passkey_id}` | User Bearer token with write scope | Rename one passkey owned by the current user |
 | DELETE | `/api/{api_version}/users/security/passkeys/{passkey_id}` | User Bearer token with write scope | Revoke one passkey owned by the current user |
 | GET | `/api/{api_version}/users/settings/email` | User Bearer token | Read account and notification email values and verification state |
 | PATCH | `/api/{api_version}/users/settings/email` | User Bearer token with write scope | Update the notification email, or request an account email change with `operation`, `email`, `current_password`, and an enrolled MFA proof when required |
 | POST | `/api/{api_version}/users/settings/email/passkey/challenge` | User Bearer token with write scope | Begin passkey reauthentication for an account email change |
-| POST | `/api/v1/server/auth/register` | Public, when multi-user open registration is enabled | Create a regular user account and send email verification when SMTP delivery is available |
-| POST | `/api/v1/server/auth/verify` | Public verification token | Verify and activate a regular user account; token is single-use |
-| GET | `/api/v1/server/version` | Public | Version, commit, build date, Go version, platform |
-| POST | `/api/v1/server/auth/password/forgot` | Public | Generic response; sends a one-time reset link when an account matches |
-| POST | `/api/v1/server/auth/username/forgot` | Public | Generic response; sends a username reminder to a verified account email when it matches |
-| GET | `/api/v1/server/security` | Public | Security reporting channels, current expiration, policy and acknowledgments URLs |
-| GET | `/api/v1/server/security/policy` | Public | Coordinated disclosure policy Markdown |
-| GET | `/api/v1/server/security/thanks` | Public | Researcher acknowledgment entries |
-| GET | `/api/v1/server/contact` | Public | Return the selected report type's field descriptors, simple challenge, signed form token, available types, security URL, and public abuse email |
-| POST | `/api/v1/server/contact` | Public | Submit an abuse, DMCA, or privacy report using the two-step review and confirmation flow |
-| POST | `/api/v1/server/auth/password/reset` | Public reset token | Reset password and invalidate existing sessions |
-| POST | `/api/v1/server/{admin_path}/setup/verify` | `Authorization: Bearer <setup-token>` | Token validity; the token is never sent in a body, cookie, or query string |
-| GET | `/api/v1/server/{admin_path}/{admin_username}/profile` | Admin Bearer token, matching username | Admin username and email |
-| PATCH | `/api/v1/server/{admin_path}/{admin_username}/profile` | Admin Bearer token, matching username | Update the admin username |
-| POST | `/api/v1/server/{admin_path}/{admin_username}/profile/password` | Admin Bearer token, matching username | Change password after current-password verification |
-| GET | `/api/v1/server/{admin_path}/{admin_username}/profile/tokens` | Admin Bearer token, matching username | Masked current API token |
-| POST | `/api/v1/server/{admin_path}/{admin_username}/profile/tokens` | Admin Bearer token, matching username | Regenerate token; the new value is returned once |
-| GET | `/api/v1/server/{admin_path}/{admin_username}/preferences` | Admin Bearer token, matching username | Admin preferences |
-| PATCH | `/api/v1/server/{admin_path}/{admin_username}/preferences` | Admin Bearer token, matching username | Update admin preferences |
+| POST | `/api/{api_version}/server/auth/register` | Public, when multi-user open registration is enabled | Create a regular user account and send email verification when SMTP delivery is available |
+| POST | `/api/{api_version}/server/auth/verify` | Public verification token | Verify and activate a regular user account; token is single-use |
+| GET | `/api/{api_version}/server/version` | Public | Version, commit, build date, Go version, platform |
+| POST | `/api/{api_version}/server/auth/password/forgot` | Public | Generic response; sends a one-time reset link when an account matches |
+| POST | `/api/{api_version}/server/auth/username/forgot` | Public | Generic response; sends a username reminder to a verified account email when it matches |
+| GET | `/api/{api_version}/server/security` | Public | Security reporting channels, current expiration, policy and acknowledgments URLs |
+| GET | `/api/{api_version}/server/security/policy` | Public | Coordinated disclosure policy Markdown |
+| GET | `/api/{api_version}/server/security/thanks` | Public | Visible acknowledgment entries with credit, optional handle, disclosure year, and severity |
+| GET | `/api/{api_version}/server/{admin_path}/security/reports` | Server Admin Bearer token | Paginated report metadata (`page`, default `1`; `limit`, default `250`, maximum `250`; optional `status` filter). Out-of-range pages return `422`; report content is never included. |
+| GET | `/api/{api_version}/server/{admin_path}/security/reports/{tracking_id}` | Server Admin Bearer token | Read one decrypted report and audit the view. |
+| PATCH | `/api/{api_version}/server/{admin_path}/security/reports/{tracking_id}` | Server Admin Bearer token with write scope | Update `status`, `severity`, `researcher_comment`, `disclosure_date`, or `cve_id`; applies the same transition, audit, acknowledgment, and email behavior as the admin form. |
+| GET | `/api/{api_version}/server/contact` | Public | Return the selected report type's field descriptors, simple challenge, signed form token, available types, security URL, and public abuse email |
+| POST | `/api/{api_version}/server/contact` | Public | Submit an abuse, DMCA, or privacy report using the two-step review and confirmation flow |
+| POST | `/api/{api_version}/server/auth/password/reset` | Public reset token | Reset password and invalidate existing sessions |
+| POST | `/api/{api_version}/server/{admin_path}/setup/verify` | `Authorization: Bearer <setup-token>` | Token validity; the token is never sent in a body, cookie, or query string |
+| GET | `/api/{api_version}/server/{admin_path}/{admin_username}/profile` | Admin Bearer token, matching username | Admin username and email |
+| PATCH | `/api/{api_version}/server/{admin_path}/{admin_username}/profile` | Admin Bearer token, matching username | Update the admin username |
+| POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/password` | Admin Bearer token, matching username | Change password after current-password verification |
+| GET | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/tokens` | Admin Bearer token, matching username | Masked current API token |
+| POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/tokens` | Admin Bearer token, matching username | Regenerate token; the new value is returned once |
+| GET | `/api/{api_version}/server/{admin_path}/{admin_username}/preferences` | Admin Bearer token, matching username | Admin preferences |
+| PATCH | `/api/{api_version}/server/{admin_path}/{admin_username}/preferences` | Admin Bearer token, matching username | Update admin preferences |
 | GET | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/email` | Admin Bearer token, matching username | Read account and notification email values and verification state |
 | PATCH | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/email` | Admin Bearer token, matching username, write scope | Update the notification email, or request an account email change with `operation`, `email`, `current_password`, and an enrolled MFA proof when required |
 | POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/email/passkey/challenge` | Admin Bearer token, matching username, write scope | Begin passkey reauthentication for an account email change |
-| GET | `/api/v1/server/{admin_path}/{admin_username}/notifications` | Admin Bearer token, matching username | Per-event WebUI and email preferences (`data.webui` and `data.email` maps) |
-| PATCH | `/api/v1/server/{admin_path}/{admin_username}/notifications` | Admin Bearer token, matching username | Replace event preference maps; required security events remain enabled |
-| GET | `/api/v1/server/{admin_path}/{admin_username}/profile/security` | Admin Bearer token, matching username | TOTP and passkey status |
-| POST | `/api/v1/server/{admin_path}/{admin_username}/profile/security/totp/setup` | Admin Bearer token, matching username; body `{ "password": "…" }` | Begin TOTP enrollment and return the secret, QR payload, and base64 PNG QR code |
-| POST | `/api/v1/server/{admin_path}/{admin_username}/profile/security/totp/enable` | Admin Bearer token, matching username; body `{ "code": "123456" }` | Verify TOTP and return one-time recovery keys with an `acknowledgement_id`; enrollment remains pending |
-| POST | `/api/v1/server/{admin_path}/{admin_username}/profile/security/passkey/setup` | Admin Bearer token, matching username | Reauthenticate with the current password and return WebAuthn registration options |
-| POST | `/api/v1/server/{admin_path}/{admin_username}/profile/security/passkey/register` | Admin Bearer token, matching username | Verify attestation; return one-time recovery keys for the first passkey |
+| GET | `/api/{api_version}/server/{admin_path}/{admin_username}/notifications` | Admin Bearer token, matching username | Per-event WebUI and email preferences (`data.webui` and `data.email` maps) |
+| PATCH | `/api/{api_version}/server/{admin_path}/{admin_username}/notifications` | Admin Bearer token, matching username | Replace event preference maps; required security events remain enabled |
+| GET | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security` | Admin Bearer token, matching username | TOTP and passkey status |
+| POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/totp/setup` | Admin Bearer token, matching username; body `{ "password": "…" }` | Begin TOTP enrollment and return the secret, QR payload, and base64 PNG QR code |
+| POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/totp/enable` | Admin Bearer token, matching username; body `{ "code": "123456" }` | Verify TOTP and return one-time recovery keys with an `acknowledgement_id`; enrollment remains pending |
+| POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/passkey/setup` | Admin Bearer token, matching username | Reauthenticate with the current password and return WebAuthn registration options |
+| POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/passkey/register` | Admin Bearer token, matching username | Verify attestation; return one-time recovery keys for the first passkey |
 | GET | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/passkeys` | Admin Bearer token, matching username | List the authenticated admin's active passkeys |
 | PATCH | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/passkey/{passkey_id}` | Admin Bearer token, matching username | Rename one owned passkey |
 | DELETE | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/passkey/{passkey_id}` | Admin Bearer token, matching username | Revoke one owned passkey |
-| POST | `/api/v1/server/{admin_path}/{admin_username}/profile/security/recovery-keys/ack` | Admin Bearer token, matching username; body `{ "acknowledgement_id": "…", "acknowledged": true }` | Consume the one-time acknowledgment and activate only its bound credential |
-| GET | `/api/v1/server/{admin_path}/settings` | Admin Bearer token | Read general server settings and pending-restart status |
-| GET | `/api/v1/server/{admin_path}/updates` | Admin Bearer token | Read update policy, running version, staged version, and pending-update state |
-| PATCH | `/api/v1/server/{admin_path}/updates` | Admin Bearer token | Update the channel, automatic installation, defer days, and minimum CLI/agent versions |
-| POST | `/api/v1/server/{admin_path}/updates/check` | Admin Bearer token | Check the configured release channel, persist the successful result, and return `current`, `latest`, `channel`, and `update_available` |
-| POST | `/api/v1/server/{admin_path}/updates/apply` | Admin Bearer token | Stage the verified update after receiving `{"confirm":"UPDATE"}`; returns `409 NOT_ELEVATED` with a manual command when startup privileges are insufficient |
-| POST | `/api/v1/server/{admin_path}/updates/dismiss` | Admin Bearer token | Dismiss the currently available version for this admin using `{"version":"x.y.z"}` |
-| POST | `/api/v1/server/{admin_path}/restart` | Admin Bearer token | Request a supervised restart after receiving `{"confirm":"RESTART"}` |
-| GET | `/api/v1/server/{admin_path}/branding` | Admin Bearer token | Read branding, SEO, and UI theme settings |
-| PATCH | `/api/v1/server/{admin_path}/branding` | Admin Bearer token | Update supported branding, SEO, and UI theme settings in `yaml.d/branding.yml` |
-| GET | `/api/v1/server/{admin_path}/email` | Admin Bearer token | Read SMTP readiness, host, port, username, TLS mode, sender, and whether a password is configured |
-| PATCH | `/api/v1/server/{admin_path}/email` | Admin Bearer token | Update SMTP settings and any of the 16 AI.md email event preferences; an omitted password preserves the saved secret and an empty password clears it |
-| POST | `/api/v1/server/{admin_path}/email/test` | Admin Bearer token | Send a test message to the address supplied in the `to` field, using the saved SMTP settings |
-| GET | `/api/v1/server/{admin_path}/email/templates` | Admin Bearer token | List embedded defaults and active customized email templates |
-| GET | `/api/v1/server/{admin_path}/email/templates/{name}` | Admin Bearer token | Read one email template |
-| PUT | `/api/v1/server/{admin_path}/email/templates/{name}` | Admin Bearer token | Save a template using `{"subject":"...","body":"..."}`; variables use `{variable}` syntax |
-| POST | `/api/v1/server/{admin_path}/email/templates/{name}/preview` | Admin Bearer token | Render a candidate template using optional `values` overrides without saving |
-| POST | `/api/v1/server/{admin_path}/email/templates/{name}/reset` | Admin Bearer token | Delete the custom template and restore the embedded default |
-| GET | `/api/v1/server/{admin_path}/security/ratelimit` | Admin Bearer token | Read the active request thresholds and windows |
-| PATCH | `/api/v1/server/{admin_path}/security/ratelimit` | Admin Bearer token | Partially update validated request thresholds and windows; rate limiting remains enabled |
+| POST | `/api/{api_version}/server/{admin_path}/{admin_username}/profile/security/recovery-keys/ack` | Admin Bearer token, matching username; body `{ "acknowledgement_id": "…", "acknowledged": true }` | Consume the one-time acknowledgment and activate only its bound credential |
+| GET | `/api/{api_version}/server/{admin_path}/settings` | Admin Bearer token | Read general server settings and pending-restart status |
+| GET | `/api/{api_version}/server/{admin_path}/updates` | Admin Bearer token | Read update policy, running version, staged version, and pending-update state |
+| PATCH | `/api/{api_version}/server/{admin_path}/updates` | Admin Bearer token | Update the channel, automatic installation, defer days, and minimum CLI/agent versions; Agent minimum-version settings are omitted from autodiscover unless IDEA.md activates PART 33 Agent |
+| POST | `/api/{api_version}/server/{admin_path}/updates/check` | Admin Bearer token | Check the configured release channel, persist the successful result, and return `current`, `latest`, `channel`, and `update_available` |
+| POST | `/api/{api_version}/server/{admin_path}/updates/apply` | Admin Bearer token | Stage the verified update after receiving `{"confirm":"UPDATE"}`; returns `409 NOT_ELEVATED` with a manual command when startup privileges are insufficient |
+| POST | `/api/{api_version}/server/{admin_path}/updates/dismiss` | Admin Bearer token | Dismiss the currently available version for this admin using `{"version":"x.y.z"}` |
+| POST | `/api/{api_version}/server/{admin_path}/restart` | Admin Bearer token | Request a supervised restart after receiving `{"confirm":"RESTART"}` |
+| GET | `/api/{api_version}/server/{admin_path}/branding` | Admin Bearer token | Read branding, SEO, and UI theme settings |
+| PATCH | `/api/{api_version}/server/{admin_path}/branding` | Admin Bearer token | Update supported branding, SEO, and UI theme settings in `yaml.d/branding.yml` |
+| GET | `/api/{api_version}/server/{admin_path}/email` | Admin Bearer token | Read SMTP readiness, host, port, username, TLS mode, sender, and whether a password is configured |
+| PATCH | `/api/{api_version}/server/{admin_path}/email` | Admin Bearer token | Update SMTP settings and any of the 16 AI.md email event preferences; an omitted password preserves the saved secret and an empty password clears it |
+| POST | `/api/{api_version}/server/{admin_path}/email/test` | Admin Bearer token | Send a test message to the address supplied in the `to` field, using the saved SMTP settings |
+| GET | `/api/{api_version}/server/{admin_path}/email/templates` | Admin Bearer token | List embedded defaults and active customized email templates |
+| GET | `/api/{api_version}/server/{admin_path}/email/templates/{name}` | Admin Bearer token | Read one email template |
+| PUT | `/api/{api_version}/server/{admin_path}/email/templates/{name}` | Admin Bearer token | Save a template using `{"subject":"...","body":"..."}`; variables use `{variable}` syntax |
+| POST | `/api/{api_version}/server/{admin_path}/email/templates/{name}/preview` | Admin Bearer token | Render a candidate template using optional `values` overrides without saving |
+| POST | `/api/{api_version}/server/{admin_path}/email/templates/{name}/reset` | Admin Bearer token | Delete the custom template and restore the embedded default |
+| GET | `/api/{api_version}/server/{admin_path}/security/ratelimit` | Admin Bearer token | Read the active request thresholds and windows |
+| PATCH | `/api/{api_version}/server/{admin_path}/security/ratelimit` | Admin Bearer token | Partially update validated request thresholds and windows; rate limiting remains enabled |
 | GET | `/api/{api_version}/server/{admin_path}/security/settings` | Admin Bearer token | Read the password policy, account lockout, IP blocking, and security report retention settings |
 | PATCH | `/api/{api_version}/server/{admin_path}/security/settings` | Admin Bearer token | Replace validated lockout, IP-block, and report-retention settings |
 | GET | `/api/{api_version}/server/{admin_path}/security/allowlist` | Admin Bearer token | List configured and administrator-added IP/CIDR entries with pagination (`page`, `limit`) |
@@ -149,20 +153,20 @@ The committed OpenAPI and GraphQL schema snapshots are generated from the regist
 | GET, POST | `/api/{api_version}/server/{admin_path}/security/auth/saml/providers` | Admin Bearer token | List safe SAML configuration or save one provider from JSON |
 | GET, PATCH, DELETE | `/api/{api_version}/server/{admin_path}/security/auth/saml/providers/{provider}` | Admin Bearer token | Read safe configuration, replace, or delete one SAML provider |
 | POST | `/api/{api_version}/server/{admin_path}/security/auth/saml/providers/{provider}/test` | Admin Bearer token | Fetch and validate IdP metadata XML |
-| GET | `/api/v1/server/{admin_path}/stats` | Admin Bearer token | Read aggregate request totals, rolling 24-hour requests, and active connections |
-| GET | `/api/v1/server/{admin_path}/pages/help` | Admin Bearer token | Read the editable public help Markdown |
-| PATCH | `/api/v1/server/{admin_path}/pages/help` | Admin Bearer token | Update the public help Markdown |
-| GET | `/api/v1/server/{admin_path}/logs?log=access.log&limit=100&offset=0&search=` | Admin Bearer token | Read a bounded, newest-first page from one of the six supported operator logs; sensitive assignments are masked |
-| PATCH | `/api/v1/server/{admin_path}/settings` | Admin Bearer token | Update validated general settings, including single or dual listener ports; reports when a restart is required |
-| GET | `/api/v1/server/{admin_path}/ssl` | Admin Bearer token | Read panel TLS and ACME settings with DNS credentials masked |
-| PATCH | `/api/v1/server/{admin_path}/ssl` | Admin Bearer token | Update panel ACME challenge/provider settings; credentials are encrypted at rest |
-| POST | `/api/v1/server/{admin_path}/ssl/renew` | Admin Bearer token | Request certificate renewal for the configured server FQDN |
-| GET | `/api/v1/server/{admin_path}/scheduler` | Admin Bearer token | List scheduled task state without exposing task handlers or internal errors |
-| GET | `/api/v1/server/{admin_path}/scheduler/{id}` | Admin Bearer token | Read one scheduled task |
-| PATCH | `/api/v1/server/{admin_path}/scheduler/{id}` | Admin Bearer token | Update a task's cron/interval schedule and enabled state |
-| POST | `/api/v1/server/{admin_path}/scheduler/{id}/run` | Admin Bearer token | Queue an immediate task run |
-| POST | `/api/v1/server/{admin_path}/scheduler/{id}/enable` | Admin Bearer token | Enable a scheduled task |
-| POST | `/api/v1/server/{admin_path}/scheduler/{id}/disable` | Admin Bearer token | Disable a scheduled task |
+| GET | `/api/{api_version}/server/{admin_path}/stats` | Admin Bearer token | Read aggregate request totals, rolling 24-hour requests, and active connections |
+| GET | `/api/{api_version}/server/{admin_path}/pages/help` | Admin Bearer token | Read the editable public help Markdown |
+| PATCH | `/api/{api_version}/server/{admin_path}/pages/help` | Admin Bearer token | Update the public help Markdown |
+| GET | `/api/{api_version}/server/{admin_path}/logs?log=access.log&limit=100&offset=0&search=` | Admin Bearer token | Read a bounded, newest-first page from one of the six supported operator logs; sensitive assignments are masked |
+| PATCH | `/api/{api_version}/server/{admin_path}/settings` | Admin Bearer token | Update validated general settings, including single or dual listener ports; reports when a restart is required |
+| GET | `/api/{api_version}/server/{admin_path}/ssl` | Admin Bearer token | Read panel TLS and ACME settings with DNS credentials masked |
+| PATCH | `/api/{api_version}/server/{admin_path}/ssl` | Admin Bearer token | Update panel ACME challenge/provider settings; credentials are encrypted at rest |
+| POST | `/api/{api_version}/server/{admin_path}/ssl/renew` | Admin Bearer token | Request certificate renewal for the configured server FQDN |
+| GET | `/api/{api_version}/server/{admin_path}/scheduler` | Admin Bearer token | List scheduled task state without exposing task handlers or internal errors |
+| GET | `/api/{api_version}/server/{admin_path}/scheduler/{id}` | Admin Bearer token | Read one scheduled task |
+| PATCH | `/api/{api_version}/server/{admin_path}/scheduler/{id}` | Admin Bearer token | Update a task's cron/interval schedule and enabled state |
+| POST | `/api/{api_version}/server/{admin_path}/scheduler/{id}/run` | Admin Bearer token | Queue an immediate task run |
+| POST | `/api/{api_version}/server/{admin_path}/scheduler/{id}/enable` | Admin Bearer token | Enable a scheduled task |
+| POST | `/api/{api_version}/server/{admin_path}/scheduler/{id}/disable` | Admin Bearer token | Disable a scheduled task |
 | GET | `/api/{api_version}/server/{admin_path}/backup?limit={limit}&offset={offset}` | Admin Bearer token | List backup metadata with pagination (limit defaults to 50; maximum 100) |
 | POST | `/api/{api_version}/server/{admin_path}/backup` | Admin Bearer token | Create and verify a backup; optional JSON fields are `password`, `filename`, `include_ssl`, and `include_data` |
 | GET | `/api/{api_version}/server/{admin_path}/backup/{id}` | Admin Bearer token | Read metadata for one backup |
@@ -172,17 +176,17 @@ The committed OpenAPI and GraphQL schema snapshots are generated from the regist
 | POST | `/api/{api_version}/server/{admin_path}/backup/restore` | Admin Bearer token | Start verified restore; requires `backup_file`, `confirm: "RESTORE"`, and `password` when encrypted |
 | GET | `/api/{api_version}/server/{admin_path}/backup/settings` | Admin Bearer token | Read daily schedule, enabled state, hourly backup toggle, and retention settings |
 | PATCH | `/api/{api_version}/server/{admin_path}/backup/settings` | Admin Bearer token | Update one or more backup schedule, enabled, hourly, and retention settings |
-| GET | `/api/v1/mail/users?org_id={id}` | Admin, user, or organization Bearer token | List safe mailbox metadata in the authorized organization |
-| POST | `/api/v1/mail/users/import` | Operator Bearer token | Import `text/csv` with `org_id,domain_id,email,password,name,quota_mb,enabled` columns; returns per-row success or error codes and aggregate counts. The upload is limited to 1 MiB and 5,000 rows; passwords are never echoed. |
-| GET | `/api/v1/mail/users/export` | Operator Bearer token | Download credential-free mailbox metadata as CSV; spreadsheet formula-leading values are neutralized. |
-| GET, POST | `/api/v1/mail/domains` | Admin, user, or organization Bearer token | List mail domains in scope with `limit`, `offset`, `sort` (`id` or `domain`), and `order` (`asc` or `desc`) pagination, or create one with `org_id`, `domain`, and optional `description`; list responses include pagination metadata and user tokens must choose an organization |
-| GET, PUT, DELETE | `/api/v1/mail/domains/{id}` | Admin, user, or organization Bearer token | Read, update, or delete a mail domain in the selected organization; GET and DELETE use the `org_id` query parameter, while PUT accepts `org_id`, `domain`, and `description` in JSON. DELETE returns `409 CONFLICT` while mailboxes, aliases, DKIM, SPF, DMARC, or transport rows depend on the domain |
-| POST | `/api/v1/mail/domains/{id}/dkim/keys` | Operator Bearer token | Generate a 2048-bit DKIM signing key for the domain selected by `org_id`; the private key is encrypted at rest and never returned. Accepts a selector and returns the public key and DNS name |
-| GET | `/api/v1/mail/domains/{id}/dkim/dns` | Admin, user, or organization Bearer token | Return the active DKIM TXT record for the domain selected by `org_id`; an unconfigured key is reported as `null` |
-| GET | `/api/v1/mail/domains/{id}/dns` | Admin, user, or organization Bearer token | Return MX (when the server FQDN is configured), SPF and DMARC guidance including stored policies, and the active DKIM TXT record when configured |
-| PATCH | `/api/v1/mail/domains/{id}/dns` | Admin, user, or organization Bearer token | Update `spf`, `dmarc_policy`, `subdomain_policy`, `percentage`, and `aggregate_address` in JSON; returns the refreshed records. Policy values are `none`, `quarantine`, or `reject`, with an empty subdomain policy inheriting the domain policy |
+| GET | `/api/{api_version}/mail/users?org_id={id}` | Admin, user, or organization Bearer token | List safe mailbox metadata in the authorized organization |
+| POST | `/api/{api_version}/mail/users/import` | Operator Bearer token | Import `text/csv` with `org_id,domain_id,email,password,name,quota_mb,enabled` columns; returns per-row success or error codes and aggregate counts. The upload is limited to 1 MiB and 5,000 rows; passwords are never echoed. |
+| GET | `/api/{api_version}/mail/users/export` | Operator Bearer token | Download credential-free mailbox metadata as CSV; spreadsheet formula-leading values are neutralized. |
+| GET, POST | `/api/{api_version}/mail/domains` | Admin, user, or organization Bearer token | List mail domains in scope with `limit`, `offset`, `sort` (`id` or `domain`), and `order` (`asc` or `desc`) pagination, or create one with `org_id`, `domain`, and optional `description`; list responses include pagination metadata and user tokens must choose an organization |
+| GET, PUT, DELETE | `/api/{api_version}/mail/domains/{id}` | Admin, user, or organization Bearer token | Read, update, or delete a mail domain in the selected organization; GET and DELETE use the `org_id` query parameter, while PUT accepts `org_id`, `domain`, and `description` in JSON. DELETE returns `409 CONFLICT` while mailboxes, aliases, DKIM, SPF, DMARC, or transport rows depend on the domain |
+| POST | `/api/{api_version}/mail/domains/{id}/dkim/keys` | Operator Bearer token | Generate a 2048-bit DKIM signing key for the domain selected by `org_id`; the private key is encrypted at rest and never returned. Accepts a selector and returns the public key and DNS name |
+| GET | `/api/{api_version}/mail/domains/{id}/dkim/dns` | Admin, user, or organization Bearer token | Return the active DKIM TXT record for the domain selected by `org_id`; an unconfigured key is reported as `null` |
+| GET | `/api/{api_version}/mail/domains/{id}/dns` | Admin, user, or organization Bearer token | Return MX (when the server FQDN is configured), SPF and DMARC guidance including stored policies, and the active DKIM TXT record when configured |
+| PATCH | `/api/{api_version}/mail/domains/{id}/dns` | Admin, user, or organization Bearer token | Update `spf`, `dmarc_policy`, `subdomain_policy`, `percentage`, and `aggregate_address` in JSON; returns the refreshed records. Policy values are `none`, `quarantine`, or `reject`, with an empty subdomain policy inheriting the domain policy |
 | GET | `/api/{api_version}/orgs` | User or administrator Bearer token | List organizations available to the authenticated user; administrators receive the complete list |
-| POST | `/api/{api_version}/orgs` | User Bearer token with write scope, or administrator token under `admin_only` | Create an organization using `name` and `slug`; in `invite` mode include the one-time `invite_code`, while `admin_only` requires an administrator-supplied active regular user's `owner_id` |
+| POST | `/api/{api_version}/orgs` | User Bearer token in `open` or `invite` mode, or administrator token under `admin_only` | Organization creation is a route-specific exception to the default user's read-only role and does not require `write`; create using `name` and `slug`, include the one-time `invite_code` in `invite` mode, or provide an active regular user's `owner_id` as an administrator in `admin_only` mode |
 | GET | `/api/{api_version}/orgs/{slug}` | Public; membership for private organizations | Read a public profile; private organizations return 404 unless the caller is an organization member |
 | PATCH | `/api/{api_version}/orgs/{slug}` | Organization owner or admin Bearer token | Update one or more of `name`, `description`, `website`, `location`, and `visibility` |
 | DELETE | `/api/{api_version}/orgs/{slug}` | Organization owner Bearer token | Permanently delete after submitting `{ "confirm": "{slug}", "password": "…" }`; returns `204` |
@@ -214,60 +218,60 @@ Server Admin organization moderation is separate from organization membership ma
 | POST | `/api/{api_version}/server/{admin_path}/moderation/orgs/{slug}/enable` | Server Admin Bearer token | Re-enable a disabled organization; idempotent |
 | DELETE | `/api/{api_version}/server/{admin_path}/moderation/orgs/{slug}` | Server Admin Bearer token | Schedule permanent removal with `{ "confirm": true, "reason": "10 to 500 characters" }`; returns `202` and a purge time 30 days later while preserving audit snapshots |
 
-| GET, POST | `/api/v1/orgs/{slug}/mail/domains` | Organization member or operator Bearer token | List mail domains with pagination or create one for the organization in the path; the path supplies the tenant scope |
-| GET, PUT, DELETE | `/api/v1/orgs/{slug}/mail/domains/{id}` | Organization member or operator Bearer token | Read, update, or delete one mail domain in the organization; conflicting dependencies prevent deletion |
-| GET, POST | `/api/v1/orgs/{slug}/aliases` | Organization member or operator Bearer token | List or create aliases for the organization in the path |
-| GET, PUT, DELETE | `/api/v1/orgs/{slug}/aliases/{id}` | Organization member or operator Bearer token | Read, update, or delete one alias; writes require an appropriate token scope |
-| GET, POST | `/api/v1/orgs/{slug}/mailboxes` | Organization member or operator Bearer token | List or create mailboxes for the organization in the path |
-| GET, PUT, DELETE | `/api/v1/orgs/{slug}/mailboxes/{id}` | Organization member or operator Bearer token | Read, update, or delete one mailbox; password hashes are never returned |
-| POST | `/api/v1/mail/users` | Admin, user, or organization Bearer token with write scope | Create a mailbox account |
-| GET | `/api/v1/mail/users/{id}?org_id={id}` | Admin, user, or organization Bearer token | Read safe metadata for one mailbox |
-| PUT | `/api/v1/mail/users/{id}` | Admin, user, or organization Bearer token with write scope | Update mailbox metadata and optionally its password |
-| DELETE | `/api/v1/mail/users/{id}?org_id={id}` | Admin, user, or organization Bearer token with global scope | Delete a mailbox |
-| GET | `/api/v1/mail/aliases?org_id={id}&domain_id={id}` | Admin, user, or organization Bearer token | List aliases in the authorized organization and optional domain |
-| POST | `/api/v1/mail/aliases` | Admin, user, or organization Bearer token with `read-write` or `global` scope | Create an alias |
-| GET, PUT | `/api/v1/mail/aliases/{id}` | Admin, user, or organization Bearer token with `read` or `read-write` scope | Read or update one alias |
-| DELETE | `/api/v1/mail/aliases/{id}?org_id={id}` | Admin, user, or organization Bearer token with `global` scope | Delete an alias |
-| GET, POST | `/api/v1/mail/forwards` | Admin, user, or organization Bearer token | List forwarding rules with `limit` (1–100, default 50), `offset`, `sort` (`id` or `source`), and `order` (`asc` or `desc`), or create a rule with `org_id`, `mailbox_id`, `destinations`, `keep_local`, and `enabled` |
-| PUT | `/api/v1/mail/forwards/{id}` | Admin, user, or organization Bearer token with write scope | Update a rule using the same fields |
-| DELETE | `/api/v1/mail/forwards/{id}?org_id={id}` | Admin, user, or organization Bearer token with write scope | Delete an organization-scoped forwarding rule |
-| GET, POST | `/api/v1/mail/transports` | Server Admin Bearer token | List transport rules or create one with `domain`, `transport`, `next_hop`, optional username/password, and active state; passwords are encrypted at rest and never returned |
-| PUT | `/api/v1/mail/transports/{id}` | Server Admin Bearer token | Update a rule; omitting `password` preserves the saved credential, while `clear_password: true` removes it |
-| DELETE | `/api/v1/mail/transports/{id}` | Server Admin Bearer token | Delete a transport rule |
-| GET | `/api/v1/mail/queue` | Server Admin Bearer token | List Postfix queue metadata with `limit`, `offset`, and optional `q` search; message contents are never returned |
-| POST | `/api/v1/mail/queue/flushes` | Server Admin Bearer token | Flush the Postfix queue; the action is recorded in the audit log |
-| PATCH | `/api/v1/mail/queue/{id}` | Server Admin Bearer token | Hold or release a queue item using `{"held":true}` or `{"held":false}` |
-| DELETE | `/api/v1/mail/queue/{id}` | Server Admin Bearer token | Delete one queue item; the action is recorded in the audit log |
-| POST | `/api/v1/mail/queue/{id}/retries` | Server Admin Bearer token | Retry one queue item; the action is recorded in the audit log |
-| GET | `/api/v1/mail/stats?period={period}` | Server Admin Bearer token | Return `sent_count`, `received_count`, `bounced_count`, `deferred_count`, `spam_count`, `virus_count`, and `total_size_bytes` from hourly statistics, plus live `queue_size`; accepts `24h`, `7d`, or `30d`, default `24h` |
-| GET | `/api/v1/mail/stats/spam?period={period}` | Server Admin Bearer token | Return `spam_count` and `virus_count` from hourly statistics for `24h`, `7d`, or `30d`; default period is `24h` |
-| GET | `/api/v1/mail/services` | Server Admin Bearer token | Return detected mail service state, enabled state, version, and uptime |
-| PATCH | `/api/v1/mail/services/{name}` | Server Admin Bearer token | Set `running` or `enabled` to a boolean, or set `reload` to `true`; only supported installed services may be controlled, and control requires operating-system privileges |
-| GET | `/api/v1/mail/logs` | Server Admin Bearer token | Read mail delivery log envelope metadata with optional `q` search, `limit` (default 50, max 100), and `offset`; message contents are never returned |
-| GET | `/api/v1/users/domains` | User Bearer token | List the caller's custom panel domains |
-| POST | `/api/v1/users/domains` | User Bearer token with write scope | Enroll a custom panel domain and return its TXT verification instructions |
-| GET | `/api/v1/users/domains/{domain}` | User Bearer token | Read the caller's domain state |
-| DELETE | `/api/v1/users/domains/{domain}` | User Bearer token with write scope | Remove the caller's domain enrollment |
-| GET | `/api/v1/users/domains/{domain}/dns` | User Bearer token | Read TXT verification instructions |
-| GET | `/api/v1/users/domains/{domain}/ssl` | User Bearer token | Read certificate status and expiry |
-| POST | `/api/v1/users/domains/{domain}/ssl` | User Bearer token with write scope | Request or renew the domain certificate |
-| POST | `/api/v1/users/domains/{domain}/ssl/renew` | User Bearer token with write scope | Request certificate renewal |
-| POST | `/api/v1/users/domains/{domain}/verify` | User Bearer token with write scope | Check the ownership TXT record |
-| GET | `/api/v1/orgs/{slug}/domains` | Organization member Bearer token | List domains owned by the organization |
-| POST | `/api/v1/orgs/{slug}/domains` | Organization member Bearer token with write scope | Enroll an organization custom panel domain |
-| GET | `/api/v1/orgs/{slug}/domains/{domain}` | Organization member Bearer token | Read organization domain state |
-| DELETE | `/api/v1/orgs/{slug}/domains/{domain}` | Organization member Bearer token with write scope | Remove the organization's domain enrollment |
-| GET | `/api/v1/orgs/{slug}/domains/{domain}/dns` | Organization member Bearer token | Read TXT verification instructions |
-| GET | `/api/v1/orgs/{slug}/domains/{domain}/ssl` | Organization member Bearer token | Read certificate status and expiry |
-| POST | `/api/v1/orgs/{slug}/domains/{domain}/ssl` | Organization member Bearer token with write scope | Request or renew the domain certificate |
-| POST | `/api/v1/orgs/{slug}/domains/{domain}/ssl/renew` | Organization member Bearer token with write scope | Request certificate renewal |
-| POST | `/api/v1/orgs/{slug}/domains/{domain}/verify` | Organization member Bearer token with write scope | Check the ownership TXT record |
-| GET | `/api/v1/server/{admin_path}/domains?page={page}&per_page={count}` | Admin Bearer token | List custom panel domains, with pagination (maximum 100 per page) |
-| GET | `/api/v1/server/{admin_path}/domains/{domain}` | Admin Bearer token | Read domain state |
-| DELETE | `/api/v1/server/{admin_path}/domains/{domain}` | Admin Bearer token with write scope | Force-delete a domain enrollment |
-| POST | `/api/v1/server/{admin_path}/domains/{domain}/suspend` | Admin Bearer token with write scope | Suspend a domain with a required reason |
-| POST | `/api/v1/server/{admin_path}/domains/{domain}/unsuspend` | Admin Bearer token with write scope | Restore a verified domain when required SSL is active |
-| POST | `/api/v1/server/{admin_path}/domains/{domain}/ssl/renew` | Admin Bearer token with write scope | Force certificate renewal for any verified domain |
+| GET, POST | `/api/{api_version}/orgs/{slug}/mail/domains` | Organization member or operator Bearer token | List mail domains with pagination or create one for the organization in the path; the path supplies the tenant scope |
+| GET, PUT, DELETE | `/api/{api_version}/orgs/{slug}/mail/domains/{id}` | Organization member or operator Bearer token | Read, update, or delete one mail domain in the organization; conflicting dependencies prevent deletion |
+| GET, POST | `/api/{api_version}/orgs/{slug}/aliases` | Organization member or operator Bearer token | List or create aliases for the organization in the path |
+| GET, PUT, DELETE | `/api/{api_version}/orgs/{slug}/aliases/{id}` | Organization member or operator Bearer token | Read, update, or delete one alias; writes require an appropriate token scope |
+| GET, POST | `/api/{api_version}/orgs/{slug}/mailboxes` | Organization member or operator Bearer token | List or create mailboxes for the organization in the path |
+| GET, PUT, DELETE | `/api/{api_version}/orgs/{slug}/mailboxes/{id}` | Organization member or operator Bearer token | Read, update, or delete one mailbox; password hashes are never returned |
+| POST | `/api/{api_version}/mail/users` | Admin, user, or organization Bearer token with write scope | Create a mailbox account |
+| GET | `/api/{api_version}/mail/users/{id}?org_id={id}` | Admin, user, or organization Bearer token | Read safe metadata for one mailbox |
+| PUT | `/api/{api_version}/mail/users/{id}` | Admin, user, or organization Bearer token with write scope | Update mailbox metadata and optionally its password |
+| DELETE | `/api/{api_version}/mail/users/{id}?org_id={id}` | Admin, user, or organization Bearer token with global scope | Delete a mailbox |
+| GET | `/api/{api_version}/mail/aliases?org_id={id}&domain_id={id}` | Admin, user, or organization Bearer token | List aliases in the authorized organization and optional domain |
+| POST | `/api/{api_version}/mail/aliases` | Admin, user, or organization Bearer token with `read-write` or `global` scope | Create an alias |
+| GET, PUT | `/api/{api_version}/mail/aliases/{id}` | Admin, user, or organization Bearer token with `read` or `read-write` scope | Read or update one alias |
+| DELETE | `/api/{api_version}/mail/aliases/{id}?org_id={id}` | Admin, user, or organization Bearer token with `global` scope | Delete an alias |
+| GET, POST | `/api/{api_version}/mail/forwards` | Admin, user, or organization Bearer token | List forwarding rules with `limit` (1–100, default 50), `offset`, `sort` (`id` or `source`), and `order` (`asc` or `desc`), or create a rule with `org_id`, `mailbox_id`, `destinations`, `keep_local`, and `enabled` |
+| PUT | `/api/{api_version}/mail/forwards/{id}` | Admin, user, or organization Bearer token with write scope | Update a rule using the same fields |
+| DELETE | `/api/{api_version}/mail/forwards/{id}?org_id={id}` | Admin, user, or organization Bearer token with write scope | Delete an organization-scoped forwarding rule |
+| GET, POST | `/api/{api_version}/mail/transports` | Server Admin Bearer token | List transport rules or create one with `domain`, `transport`, `next_hop`, optional username/password, and active state; passwords are encrypted at rest and never returned |
+| PUT | `/api/{api_version}/mail/transports/{id}` | Server Admin Bearer token | Update a rule; omitting `password` preserves the saved credential, while `clear_password: true` removes it |
+| DELETE | `/api/{api_version}/mail/transports/{id}` | Server Admin Bearer token | Delete a transport rule |
+| GET | `/api/{api_version}/mail/queue` | Server Admin Bearer token | List Postfix queue metadata with `limit`, `offset`, and optional `q` search; message contents are never returned |
+| POST | `/api/{api_version}/mail/queue/flushes` | Server Admin Bearer token | Flush the Postfix queue; the action is recorded in the audit log |
+| PATCH | `/api/{api_version}/mail/queue/{id}` | Server Admin Bearer token | Hold or release a queue item using `{"held":true}` or `{"held":false}` |
+| DELETE | `/api/{api_version}/mail/queue/{id}` | Server Admin Bearer token | Delete one queue item; the action is recorded in the audit log |
+| POST | `/api/{api_version}/mail/queue/{id}/retries` | Server Admin Bearer token | Retry one queue item; the action is recorded in the audit log |
+| GET | `/api/{api_version}/mail/stats?period={period}` | Server Admin Bearer token | Return `sent_count`, `received_count`, `bounced_count`, `deferred_count`, `spam_count`, `virus_count`, and `total_size_bytes` from hourly statistics, plus live `queue_size`; accepts `24h`, `7d`, or `30d`, default `24h` |
+| GET | `/api/{api_version}/mail/stats/spam?period={period}` | Server Admin Bearer token | Return `spam_count` and `virus_count` from hourly statistics for `24h`, `7d`, or `30d`; default period is `24h` |
+| GET | `/api/{api_version}/mail/services` | Server Admin Bearer token | Return detected mail service state, enabled state, version, and uptime |
+| PATCH | `/api/{api_version}/mail/services/{name}` | Server Admin Bearer token | Set `running` or `enabled` to a boolean, or set `reload` to `true`; only supported installed services may be controlled, and control requires operating-system privileges |
+| GET | `/api/{api_version}/mail/logs` | Server Admin Bearer token | Read mail delivery log envelope metadata with optional `q` search, `limit` (default 50, max 100), and `offset`; message contents are never returned |
+| GET | `/api/{api_version}/users/domains` | User Bearer token | List the caller's custom panel domains |
+| POST | `/api/{api_version}/users/domains` | User Bearer token with write scope | Enroll a custom panel domain and return its TXT verification instructions |
+| GET | `/api/{api_version}/users/domains/{domain}` | User Bearer token | Read the caller's domain state |
+| DELETE | `/api/{api_version}/users/domains/{domain}` | User Bearer token with write scope | Remove the caller's domain enrollment |
+| GET | `/api/{api_version}/users/domains/{domain}/dns` | User Bearer token | Read TXT verification instructions |
+| GET | `/api/{api_version}/users/domains/{domain}/ssl` | User Bearer token | Read certificate status and expiry |
+| POST | `/api/{api_version}/users/domains/{domain}/ssl` | User Bearer token with write scope | Request or renew the domain certificate |
+| POST | `/api/{api_version}/users/domains/{domain}/ssl/renew` | User Bearer token with write scope | Request certificate renewal |
+| POST | `/api/{api_version}/users/domains/{domain}/verify` | User Bearer token with write scope | Check the ownership TXT record |
+| GET | `/api/{api_version}/orgs/{slug}/domains` | Organization member Bearer token | List domains owned by the organization |
+| POST | `/api/{api_version}/orgs/{slug}/domains` | Organization member Bearer token with write scope | Enroll an organization custom panel domain |
+| GET | `/api/{api_version}/orgs/{slug}/domains/{domain}` | Organization member Bearer token | Read organization domain state |
+| DELETE | `/api/{api_version}/orgs/{slug}/domains/{domain}` | Organization member Bearer token with write scope | Remove the organization's domain enrollment |
+| GET | `/api/{api_version}/orgs/{slug}/domains/{domain}/dns` | Organization member Bearer token | Read TXT verification instructions |
+| GET | `/api/{api_version}/orgs/{slug}/domains/{domain}/ssl` | Organization member Bearer token | Read certificate status and expiry |
+| POST | `/api/{api_version}/orgs/{slug}/domains/{domain}/ssl` | Organization member Bearer token with write scope | Request or renew the domain certificate |
+| POST | `/api/{api_version}/orgs/{slug}/domains/{domain}/ssl/renew` | Organization member Bearer token with write scope | Request certificate renewal |
+| POST | `/api/{api_version}/orgs/{slug}/domains/{domain}/verify` | Organization member Bearer token with write scope | Check the ownership TXT record |
+| GET | `/api/{api_version}/server/{admin_path}/domains?page={page}&per_page={count}` | Admin Bearer token | List custom panel domains, with pagination (maximum 100 per page) |
+| GET | `/api/{api_version}/server/{admin_path}/domains/{domain}` | Admin Bearer token | Read domain state |
+| DELETE | `/api/{api_version}/server/{admin_path}/domains/{domain}` | Admin Bearer token with write scope | Force-delete a domain enrollment |
+| POST | `/api/{api_version}/server/{admin_path}/domains/{domain}/suspend` | Admin Bearer token with write scope | Suspend a domain with a required reason |
+| POST | `/api/{api_version}/server/{admin_path}/domains/{domain}/unsuspend` | Admin Bearer token with write scope | Restore a verified domain when required SSL is active |
+| POST | `/api/{api_version}/server/{admin_path}/domains/{domain}/ssl/renew` | Admin Bearer token with write scope | Force certificate renewal for any verified domain |
 
 `/server/healthz` is the canonical public health page and negotiates HTML, human-readable text, or JSON. `/api/healthz` is the unversioned machine-readable alias; API health returns JSON by default and ordered dotted-key text for `Accept: text/plain`. `/healthz` is mounted only when `server.healthz.root.enabled` is true and uses the same handler as `/server/healthz`. Health status is one of `healthy`, `degraded`, `restart_required`, `unhealthy`, `maintenance`, or `shutting_down`; unhealthy, maintenance, and shutting-down responses use HTTP 503, while the other states use HTTP 200. Public health includes version/build/runtime information, cluster and feature state, component checks, and aggregate request counts. Health probes and `/server/metrics` are excluded from the persisted request totals; the active-connection count includes the health request itself. Setup verification accepts a URL-encoded `token` field and does not complete setup; the browser setup wizard submits completion to its native server-rendered POST route.
 
@@ -292,7 +296,7 @@ Alias requests also accept only Bearer tokens. User tokens must provide an `org_
 Example:
 
 ```sh
-curl -H 'Accept: application/json' http://localhost:64580/api/v1/server/healthz
+curl -H 'Accept: application/json' http://localhost:64580/api/{api_version}/server/healthz
 ```
 
 Custom-domain endpoints are available when the application database is configured; the legacy `server.features.custom_domains.enabled` value does not gate them. Certificates use encrypted database-backed storage. HTTP-01 uses an HTTP listener and TLS-ALPN-01 uses a TLS listener. Wildcards require DNS-01. A custom-domain SSL POST may include `{"dns_provider":"cloudflare","dns_credentials":{"CF_DNS_API_TOKEN":"..."}}`; credentials are encrypted before storage and are omitted from responses. Omit `dns_provider` to issue using the domain's currently saved challenge settings. Other routes in the AI.md API inventory remain incomplete.
