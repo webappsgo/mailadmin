@@ -74,7 +74,7 @@ server-rendered and supports no-JavaScript form workflows.
 
 ## Configuration
 
-The server reads `server.yml`, ordered `yaml.d/*.yml` and `yaml.d/*.yaml`
+The server reads `server.yml`, ordered `server.d/*.yml` and `server.d/*.yaml`
 drop-ins, and `secrets.yml`. YAML values support `${VARIABLE}` environment
 expansion. See the
 [configuration reference](https://webappsgo-mailadmin.readthedocs.io/en/latest/configuration/)

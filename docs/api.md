@@ -134,7 +134,7 @@ mutations also require a valid CSRF token.
 | POST | `/api/{api_version}/server/{admin_path}/updates/dismiss` | Admin Bearer token | Dismiss the currently available version for this admin using `{"version":"x.y.z"}` |
 | POST | `/api/{api_version}/server/{admin_path}/restart` | Admin Bearer token | Request a supervised restart after receiving `{"confirm":"RESTART"}` |
 | GET | `/api/{api_version}/server/{admin_path}/branding` | Admin Bearer token | Read branding, SEO, and UI theme settings |
-| PATCH | `/api/{api_version}/server/{admin_path}/branding` | Admin Bearer token | Update supported branding, SEO, and UI theme settings in `yaml.d/branding.yml` |
+| PATCH | `/api/{api_version}/server/{admin_path}/branding` | Admin Bearer token | Update supported branding, SEO, and UI theme settings in `server.d/branding.yml` |
 | GET | `/api/{api_version}/server/{admin_path}/email` | Admin Bearer token | Read SMTP readiness, host, port, username, TLS mode, sender, and whether a password is configured |
 | PATCH | `/api/{api_version}/server/{admin_path}/email` | Admin Bearer token | Update SMTP settings and any of the 16 AI.md email event preferences; an omitted password preserves the saved secret and an empty password clears it |
 | POST | `/api/{api_version}/server/{admin_path}/email/test` | Admin Bearer token | Send a test message to the address supplied in the `to` field, using the saved SMTP settings |
