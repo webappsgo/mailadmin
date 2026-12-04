@@ -232,9 +232,10 @@ change the saved setting in the files or admin panel.
 |---|---|
 | `APPLICATION_NAME` | `server.branding.title` |
 | `APPLICATION_TAGLINE` | `server.branding.tagline` |
-| `DATABASE_DRIVER` | Database driver when `DATABASE_URL` is unset |
-| `DATABASE_URL` | `server.database.url` |
-| `CACHE_URL` | `server.cache.url` |
+| `DB_TYPE`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Separate database settings when `DATABASE_URL` is unset; `DB_PASSWORD` is stored in `secrets.yml`. `DATABASE_DRIVER` is a deprecated alias for `DB_TYPE`. |
+| `DATABASE_URL` | `server.database.url`; credentials are stored in `secrets.yml` |
+| `CACHE_URL` | `server.cache.url`; credentials are stored in `secrets.yml` |
+| `CACHE_TYPE`, `CACHE_HOST`, `CACHE_PORT`, `CACHE_DB`, `CACHE_USER`, `CACHE_PASSWORD` | Separate cache settings when `CACHE_URL` is unset; `CACHE_PASSWORD` is stored in `secrets.yml`. A host without a type defaults to Valkey. |
 | `I2P_ENABLED` | `server.i2p.enabled` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_TLS` | SMTP connection settings |
 | `SMTP_PASSWORD` | SMTP password in `secrets.yml` |
@@ -242,3 +243,18 @@ change the saved setting in the files or admin panel.
 
 YAML values support environment expansion, for example
 `password: ${DB_PASSWORD}`. Secret values must not be placed in source control.
+
+The database and cache variables are read only while creating the initial
+configuration. A configured URL takes precedence over its separate settings.
+`CACHE_HOST=unix:///run/valkey/valkey.sock` selects a Unix socket connection.
+
+## Cluster node pruning
+
+Cluster members heartbeat every 30 seconds. The elected primary checks every
+minute and removes a member after its last heartbeat is older than
+`server.cluster.prune_after`, which defaults to `1h`. Values accept minutes
+(`60m`), hours (`2h`), days (`2d`), or a bare number of hours (`2`). Values
+below one minute and invalid values fall back to one hour. Set the value to
+`0` to disable automatic pruning. Manual node removal remains self-only;
+pruning records the node's secret versions and an audit event before deleting
+its membership row.
