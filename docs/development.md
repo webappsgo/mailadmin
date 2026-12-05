@@ -4,7 +4,7 @@ Read `AI.md`, `IDEA.md`, and `SPEC.md` before changing behavior. `SPEC.md` narro
 
 ## Build environment
 
-Go build and test commands run inside the project Docker workflows, with `CGO_ENABLED=0`. Use `make build` for debug binaries across the Linux and FreeBSD amd64 and arm64 matrix; `make dev` and `make local` are aliases for that Docker-based build. Use `make test` for vet, static analysis, golangci-lint, vulnerability scanning, shell checks, unit coverage, and binary checks. The standalone `tests/e2e.sh` and `tests/incus.sh` scripts run the browser and full OS integration suites. Keep generated binaries and test artifacts out of source directories.
+Go build and test commands run inside the project Docker workflows, with `CGO_ENABLED=0`. Use `make build` for debug binaries across the Linux and FreeBSD amd64 and arm64 matrix; `make dev` and `make local` are aliases for that Docker-based build. Use `make test` for vet, static analysis, golangci-lint, vulnerability scanning, shell checks, unit coverage, and binary checks. Use `make test-e2e` for browser coverage, or `make test RUN_E2E=1` to add it to the full gate; use `make test-incus` for full OS integration. Keep generated binaries and test artifacts out of source directories.
 
 The stable project temp root is `${TMPDIR:-$HOME/.local/tmp}/webappsgo/mail`. Go module and build caches are shared at `go/mod` and `go/build`; debug and release outputs are written to `go/bin` and `go/release`. Test logs, runtime files, coverage data, and temporary source copies belong under `runs/{run-id}`. Set `PROJECT_TMP_DIR` to override the root. Test scripts use the same Go caches as Make and do not write generated files into the checkout.
 
